@@ -34,6 +34,7 @@ function toItemDTO(row: typeof item.$inferSelect, viewer: { role: string | null 
     serialNumber: row.serialNumber,
     acquisitionDate: row.acquisitionDate,
     price: canViewPrice(viewer) ? row.price : null,
+    acta: row.acta,
   }
 }
 
@@ -119,6 +120,7 @@ export async function createItem(data: ItemCreateInput): Promise<ItemDTO> {
       price: data.price ?? null,
       insurancePolicy: data.insurancePolicy ?? null,
       photos: data.photos ?? null,
+      acta: data.acta ?? null,
     })
     .returning()
 

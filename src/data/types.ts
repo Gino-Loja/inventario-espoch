@@ -13,6 +13,7 @@ export type ItemDTO = {
   serialNumber: string | null
   acquisitionDate: Date
   price: string | null
+  acta: string | null
 }
 
 export type ItemCreateInput = {
@@ -30,6 +31,7 @@ export type ItemCreateInput = {
   price?: string | null
   insurancePolicy?: string | null
   photos?: string[] | null
+  acta?: string | null
 }
 
 export type ItemUpdateInput = Partial<Omit<ItemCreateInput, 'code'>>

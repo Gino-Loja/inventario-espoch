@@ -28,6 +28,7 @@ export const item = pgTable("item", {
 
   // 📸 Evidencia visual
   photos: text("photos").array(), // Fotografías del bien
+  acta: text("acta"), // Acta del item (archivo/documento)
 
   // Metadata
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
