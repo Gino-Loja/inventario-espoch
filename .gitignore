@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.claude
+.gemini
+.codex
+.agent
+telemetry-id
+tsconfig.tsbuildinfo

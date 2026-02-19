@@ -1,0 +1,102 @@
+"use client";
+
+import * as React from "react";
+
+import { NavMain } from "@/components/nav-main";
+import { NavUser } from "@/components/nav-user";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import {
+  IconBox,
+  IconCategory,
+  IconChartBar,
+  IconUsers,
+  IconSettings,
+  IconHome,
+} from "@tabler/icons-react";
+import Link from "next/link";
+
+const data = {
+  navMain: [
+    {
+      title: "Inicio",
+      url: "/dashboard",
+      icon: <IconHome />,
+      isActive: true,
+    },
+    {
+      title: "Inventario",
+      url: "/dashboard/inventario",
+      icon: <IconBox />,
+      items: [
+        { title: "Productos", url: "/dashboard/inventario/productos" },
+        { title: "Movimientos", url: "/dashboard/inventario/movimientos" },
+        { title: "Stock", url: "/dashboard/inventario/stock" },
+      ],
+    },
+    {
+      title: "Categorias",
+      url: "/dashboard/categorias",
+      icon: <IconCategory />,
+    },
+    {
+      title: "Reportes",
+      url: "/dashboard/reportes",
+      icon: <IconChartBar />,
+      items: [
+        { title: "Entradas", url: "/dashboard/reportes/entradas" },
+        { title: "Salidas", url: "/dashboard/reportes/salidas" },
+        { title: "Inventario actual", url: "/dashboard/reportes/inventario" },
+      ],
+    },
+    {
+      title: "Usuarios",
+      url: "/dashboard/usuarios",
+      icon: <IconUsers />,
+    },
+    {
+      title: "Configuracion",
+      url: "/dashboard/configuracion",
+      icon: <IconSettings />,
+    },
+  ],
+};
+
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  return (
+    <Sidebar collapsible="icon" {...props}>
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" asChild>
+              <Link href="/dashboard">
+                <div className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+                  <IconBox className="size-4" />
+                </div>
+                <div className="grid flex-1 text-left text-sm leading-tight">
+                  <span className="truncate font-semibold">Espoch</span>
+                  <span className="truncate text-xs">Inventario</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+      <SidebarContent>
+        <NavMain items={data.navMain} />
+      </SidebarContent>
+      <SidebarFooter>
+        <NavUser />
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
