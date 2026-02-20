@@ -2,22 +2,10 @@ import 'server-only'
 import { db } from '@/db/db'
 import { item } from '@/db/schemas/item-schema'
 import { eq, ilike, or, count, sql, and } from 'drizzle-orm'
-import { requireAuth, requirePermission, getCurrentUser } from './auth'
+import { requireAuth, requirePermission } from './auth'
 import type { ItemDTO, ItemCreateInput, ItemUpdateInput, DashboardStatsDTO } from './types'
 
 function canViewPrice(viewer: { role: string | null }): boolean {
-  return viewer.role === 'admin'
-}
-
-function canCreateItem(viewer: { role: string | null }): boolean {
-  return viewer.role === 'admin'
-}
-
-function canUpdateItem(viewer: { role: string | null }): boolean {
-  return viewer.role === 'admin'
-}
-
-function canDeleteItem(viewer: { role: string | null }): boolean {
   return viewer.role === 'admin'
 }
 
@@ -27,8 +15,8 @@ function toItemDTO(row: typeof item.$inferSelect, viewer: { role: string | null 
     code: row.code,
     name: row.name,
     status: row.status,
-    location: row.location,
-    department: row.department,
+    locationId: row.locationId,
+    detailLocation: row.detailLocation,
     brand: row.brand,
     model: row.model,
     serialNumber: row.serialNumber,
@@ -62,7 +50,7 @@ export async function listItems(options?: {
   limit?: number
   offset?: number
   status?: 'Bueno' | 'Regular' | 'Malo'
-  location?: 'Campus Norte' | 'Campus Centro'
+  locationId?: number
 }): Promise<ItemDTO[]> {
   const currentUser = await requireAuth()
 
@@ -72,8 +60,8 @@ export async function listItems(options?: {
   if (options?.status) {
     conditions.push(eq(item.status, options.status))
   }
-  if (options?.location) {
-    conditions.push(eq(item.location, options.location))
+  if (options?.locationId) {
+    conditions.push(eq(item.locationId, options.locationId))
   }
 
   if (conditions.length > 0) {
@@ -116,7 +104,8 @@ export async function createItem(data: ItemCreateInput): Promise<ItemDTO> {
       model: data.model ?? null,
       brand: data.brand ?? null,
       assetType: data.assetType ?? null,
-      department: data.department ?? null,
+      locationId: data.locationId ?? null,
+      detailLocation: data.detailLocation ?? null,
       price: data.price ?? null,
       insurancePolicy: data.insurancePolicy ?? null,
       photos: data.photos ?? null,
@@ -158,14 +147,6 @@ export async function getDashboardStats(): Promise<DashboardStatsDTO> {
     .from(item)
     .groupBy(item.status)
 
-  const locationResults = await db
-    .select({
-      location: item.location,
-      count: count(),
-    })
-    .from(item)
-    .groupBy(item.location)
-
   const valueResult = canViewPrice(currentUser.user)
     ? await db.select({ total: sql<string>`SUM(price::numeric)` }).from(item)
     : null
@@ -178,13 +159,7 @@ export async function getDashboardStats(): Promise<DashboardStatsDTO> {
       regular: statusResults.find((r) => r.status === 'Regular')?.count ?? 0,
       malo: statusResults.find((r) => r.status === 'Malo')?.count ?? 0,
     },
-    itemsByLocation: {
-      campusNorte: locationResults.find((r) => r.location === 'Campus Norte')?.count ?? 0,
-      campusCentro: locationResults.find((r) => r.location === 'Campus Centro')?.count ?? 0,
-    },
   }
 
   return stats
 }
-
-

@@ -1,13 +1,12 @@
 export type ItemStatus = 'Bueno' | 'Regular' | 'Malo'
-export type ItemLocation = 'Campus Norte' | 'Campus Centro'
 
 export type ItemDTO = {
   id: number
   code: string
   name: string
   status: ItemStatus
-  location: ItemLocation
-  department: string | null
+  locationId: number | null
+  detailLocation: string | null
   brand: string | null
   model: string | null
   serialNumber: string | null
@@ -24,8 +23,8 @@ export type ItemCreateInput = {
   model?: string | null
   brand?: string | null
   assetType?: string | null
-  location: ItemLocation
-  department?: string | null
+  locationId?: number | null
+  detailLocation?: string | null
   status: ItemStatus
   acquisitionDate: Date
   price?: string | null
@@ -53,9 +52,5 @@ export type DashboardStatsDTO = {
     bueno: number
     regular: number
     malo: number
-  }
-  itemsByLocation: {
-    campusNorte: number
-    campusCentro: number
   }
 }

@@ -1,39 +1,55 @@
-import { pgTable, text, timestamp, bigint, numeric, pgEnum } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  timestamp,
+  bigint,
+  numeric,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { location } from "./location-schema";
 
 export const itemStatusEnum = pgEnum("item_status", ["Bueno", "Regular", "Malo"]);
-export const itemLocationEnum = pgEnum("item_location", ["Campus Norte", "Campus Centro"]);
 
 export const item = pgTable("item", {
-  // 🆔 Identificación del bien
   id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-  code: text("code").notNull().unique(), // Código
-  oldCode: text("old_code"), // Código antiguo
-  name: text("name").notNull(), // Nombre
-  serialNumber: text("serial_number"), // Serie
-  model: text("model"), // Modelo
-  brand: text("brand"), // Marca
-  assetType: text("asset_type"), // Tipo de activo
+  code: text("code").notNull().unique(),
+  oldCode: text("old_code"),
+  name: text("name").notNull(),
+  serialNumber: text("serial_number"),
+  model: text("model"),
+  brand: text("brand"),
+  assetType: text("asset_type"),
 
-  // 📍 Ubicación
-  location: itemLocationEnum("location").notNull(), // Ubicación (Campus Norte / Campus Centro)
-  department: text("department"), // Departamento (ubicación exacta)
+  locationId: bigint("location_id", { mode: "number" }).references(
+    () => location.id,
+    { onDelete: "set null" }
+  ),
+  detailLocation: text("detail_location"),
 
-  // 📊 Estado del bien
-  status: itemStatusEnum("status").notNull(), // Estado (Bueno / Regular / Malo)
+  status: itemStatusEnum("status").notNull(),
 
-  // 💰 Información administrativa
-  acquisitionDate: timestamp("acquisition_date", { withTimezone: true }).notNull(), // Fecha de adquisición
-  price: numeric("price", { precision: 12, scale: 2 }), // Valor del bien (opcional). Skill recommends NUMERIC for money.
-  insurancePolicy: text("insurance_policy"), // Póliza de seguro
+  acquisitionDate: timestamp("acquisition_date", { withTimezone: true }).notNull(),
+  price: numeric("price", { precision: 12, scale: 2 }),
+  insurancePolicy: text("insurance_policy"),
 
-  // 📸 Evidencia visual
-  photos: text("photos").array(), // Fotografías del bien
-  acta: text("acta"), // Acta del item (archivo/documento)
+  photos: text("photos").array(),
+  acta: text("acta"),
 
-  // Metadata
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .$onUpdate(() => new Date())
     .notNull(),
 });
+
+export const itemRelations = relations(item, ({ one }) => ({
+  location: one(location, {
+    fields: [item.locationId],
+    references: [location.id],
+  }),
+}));
+
+export const locationRelations = relations(location, ({ many }) => ({
+  items: many(item),
+}));
