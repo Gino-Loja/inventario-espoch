@@ -5,43 +5,48 @@ import {
   bigint,
   numeric,
   pgEnum,
+  index,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { location } from "./location-schema";
 
 export const itemStatusEnum = pgEnum("item_status", ["Bueno", "Regular", "Malo"]);
 
-export const item = pgTable("item", {
-  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
-  code: text("code").notNull().unique(),
-  oldCode: text("old_code"),
-  name: text("name").notNull(),
-  serialNumber: text("serial_number"),
-  model: text("model"),
-  brand: text("brand"),
-  assetType: text("asset_type"),
+export const item = pgTable(
+  "item",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    code: text("code").notNull().unique(),
+    oldCode: text("old_code"),
+    name: text("name").notNull(),
+    serialNumber: text("serial_number"),
+    model: text("model"),
+    brand: text("brand"),
+    assetType: text("asset_type"),
 
-  locationId: bigint("location_id", { mode: "number" }).references(
-    () => location.id,
-    { onDelete: "set null" }
-  ),
-  detailLocation: text("detail_location"),
+    locationId: bigint("location_id", { mode: "number" }).references(
+      () => location.id,
+      { onDelete: "set null" }
+    ),
+    detailLocation: text("detail_location"),
 
-  status: itemStatusEnum("status").notNull(),
+    status: itemStatusEnum("status").notNull(),
 
-  acquisitionDate: timestamp("acquisition_date", { withTimezone: true }).notNull(),
-  price: numeric("price", { precision: 12, scale: 2 }),
-  insurancePolicy: text("insurance_policy"),
+    acquisitionDate: timestamp("acquisition_date", { withTimezone: true }).notNull(),
+    price: numeric("price", { precision: 12, scale: 2 }),
+    insurancePolicy: text("insurance_policy"),
 
-  photos: text("photos").array(),
-  acta: text("acta"),
+    photos: text("photos").array(),
+    acta: text("acta"),
 
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull(),
-});
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("item_location_id_idx").on(table.locationId)]
+);
 
 export const itemRelations = relations(item, ({ one }) => ({
   location: one(location, {
