@@ -54,3 +54,28 @@ export type DashboardStatsDTO = {
     malo: number
   }
 }
+
+export type LocationDTO = {
+  id: number
+  name: string
+  code: string | null
+  description: string | null
+  building: string | null
+  floor: string | null
+  area: string | null
+  responsible: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export type LocationCreateInput = {
+  name: string
+  code?: string | null
+  description?: string | null
+  building?: string | null
+  floor?: string | null
+  area?: string | null
+  responsible?: string | null
+}
+
+export type LocationUpdateInput = Partial<LocationCreateInput>

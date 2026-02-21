@@ -2,6 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
+import { UnauthorizedError, ForbiddenError } from '@/lib/errors'
 import type { Role } from '@/lib/access-control'
 
 export type SafeUser = {
@@ -47,7 +48,7 @@ export const getCurrentUser = cache(async (): Promise<SafeSession | null> => {
 export const requireAuth = cache(async (): Promise<SafeSession> => {
   const session = await getCurrentUser()
   if (!session) {
-    throw new Error('Unauthorized')
+    throw new UnauthorizedError()
   }
   return session
 })
@@ -56,7 +57,7 @@ export const requireRole = cache(async (requiredRole: Role): Promise<SafeSession
   const session = await requireAuth()
 
   if (session.user.role !== requiredRole && session.user.role !== 'admin') {
-    throw new Error(`Forbidden: Requires role ${requiredRole}`)
+    throw new ForbiddenError(`Se requiere el rol ${requiredRole} para realizar esta accion.`)
   }
 
   return session
@@ -80,7 +81,7 @@ export const requirePermission = cache(
     })
 
     if (!result?.success) {
-      throw new Error(`Forbidden: Missing permission ${resource}:${actions.join(',')}`)
+      throw new ForbiddenError(`No tienes permisos para ${actions.join(',')} en ${resource}.`)
     }
 
     return session

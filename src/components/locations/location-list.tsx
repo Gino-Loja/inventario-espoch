@@ -1,0 +1,135 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { IconEdit, IconPlus, IconTrash, IconMapPin, IconBuilding, IconAlertCircle } from "@tabler/icons-react"
+import type { LocationDTO } from "@/data/types"
+import type { ActionResult } from "@/lib/result"
+
+type LocationListProps = {
+  locations: LocationDTO[]
+  onDelete: (id: number) => Promise<ActionResult<boolean>>
+}
+
+export function LocationList({ locations, onDelete }: LocationListProps) {
+  const [deletingId, setDeletingId] = React.useState<number | null>(null)
+  const [error, setError] = React.useState<string | null>(null)
+
+  const handleDelete = async (id: number) => {
+    if (!confirm("¿Estas seguro de eliminar esta ubicacion?")) return
+    
+    setDeletingId(id)
+    setError(null)
+    
+    try {
+      const result = await onDelete(id)
+      
+      if (!result.ok) {
+        setError(result.error.message)
+      }
+    } catch {
+      setError("Ocurrio un error inesperado al eliminar")
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle>Ubicaciones</CardTitle>
+          <CardDescription>
+            {locations.length} ubicacion{locations.length !== 1 ? "es" : ""} registrada
+            {locations.length !== 1 ? "s" : ""}
+          </CardDescription>
+        </div>
+        <Button asChild>
+          <Link href="/location/create">
+            <IconPlus size={16} />
+            Nueva ubicacion
+          </Link>
+        </Button>
+      </CardHeader>
+      <CardContent>
+        {error && (
+          <div className="bg-destructive/10 text-destructive mb-4 flex items-center gap-2 rounded-lg px-4 py-3 text-sm">
+            <IconAlertCircle size={16} />
+            {error}
+            <button
+              onClick={() => setError(null)}
+              className="ml-auto hover:text-destructive/80"
+              aria-label="Cerrar error"
+            >
+              ×
+            </button>
+          </div>
+        )}
+        
+        {locations.length === 0 ? (
+          <div className="text-muted-foreground py-8 text-center">
+            No hay ubicaciones registradas. Crea la primera ubicacion.
+          </div>
+        ) : (
+          <div className="divide-y">
+            {locations.map((location) => (
+              <div
+                key={location.id}
+                className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="bg-muted rounded-lg p-2">
+                    <IconMapPin size={20} className="text-muted-foreground" />
+                  </div>
+                  <div>
+                    <div className="font-medium">{location.name}</div>
+                    <div className="text-muted-foreground text-sm">
+                      {location.code && (
+                        <span className="mr-2">Codigo: {location.code}</span>
+                      )}
+                      {location.building && (
+                        <span className="mr-2 inline-flex items-center gap-1">
+                          <IconBuilding size={12} />
+                          {location.building}
+                          {location.floor && ` - Piso ${location.floor}`}
+                        </span>
+                      )}
+                    </div>
+                    {location.responsible && (
+                      <div className="text-muted-foreground text-xs">
+                        Responsable: {location.responsible}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="icon" asChild>
+                    <Link href={`/location/${location.id}/edit`}>
+                      <IconEdit size={16} />
+                    </Link>
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="icon"
+                    onClick={() => handleDelete(location.id)}
+                    disabled={deletingId === location.id}
+                  >
+                    <IconTrash size={16} />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
