@@ -65,7 +65,7 @@ const data = {
     },
     {
       title: "Usuarios",
-      url: "/dashboard/usuarios",
+      url: "/user",
       icon: <IconUsers />,
     },
     {

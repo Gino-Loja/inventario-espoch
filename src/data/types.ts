@@ -53,6 +53,8 @@ export type UserDTO = {
   role: string | null
   image: string | null
   createdAt: Date
+  banned?: boolean
+  banReason?: string | null
 }
 
 export type DashboardStatsDTO = {
@@ -97,4 +99,24 @@ export type PaginatedResult<T> = {
 
 export type LocationListFilters = {
   search?: string
+}
+
+export type UserListFilters = {
+  search?: string
+  role?: string
+}
+
+export type UserCreateInput = {
+  name: string
+  email: string
+  password: string
+  role?: string
+}
+
+export type UserUpdateInput = {
+  name?: string
+  email?: string
+  role?: string
+  banned?: boolean
+  banReason?: string
 }
