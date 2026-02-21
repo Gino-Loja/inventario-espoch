@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1771338448905,
-      "tag": "0000_auth-schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1771535932694,
-      "tag": "0001_add-acta-schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1771546913390,
-      "tag": "0002_add-table-location",
+      "when": 1771645858781,
+      "tag": "0000_add-fields-table-item-schema",
       "breakpoints": true
     }
   ]

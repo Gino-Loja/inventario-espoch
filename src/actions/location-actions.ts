@@ -1,9 +1,17 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createLocation, updateLocation, deleteLocation } from "@/data/location-dto"
+import { listLocations, createLocation, updateLocation, deleteLocation } from "@/data/location-dto"
 import { toActionResult, type ActionResult } from "@/lib/result"
-import type { LocationCreateInput, LocationUpdateInput, LocationDTO } from "@/data/types"
+import type { LocationCreateInput, LocationUpdateInput, LocationDTO, PaginationParams, PaginatedResult, LocationListFilters } from "@/data/types"
+
+export async function listLocationsAction(
+  params?: PaginationParams,
+  filters?: LocationListFilters
+): Promise<ActionResult<PaginatedResult<LocationDTO>>> {
+  const result = await listLocations(params, filters)
+  return toActionResult(result)
+}
 
 export async function createLocationAction(
   input: LocationCreateInput

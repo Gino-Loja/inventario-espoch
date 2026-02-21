@@ -12,10 +12,6 @@ export const location = pgTable("location", {
   name: text("name").notNull(),
   code: text("code").unique(),
   description: text("description"),
-  building: text("building"),
-  floor: text("floor"),
-  area: text("area"),
-  responsible: text("responsible"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),

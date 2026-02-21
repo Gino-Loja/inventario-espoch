@@ -23,10 +23,6 @@ const locationSchema = z.object({
   name: z.string().min(1, "El nombre es requerido"),
   code: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
-  building: z.string().optional().nullable(),
-  floor: z.string().optional().nullable(),
-  area: z.string().optional().nullable(),
-  responsible: z.string().optional().nullable(),
 })
 
 type LocationFormInput = z.infer<typeof locationSchema>
@@ -44,10 +40,6 @@ export function LocationForm({ mode, initialData, onSubmit }: LocationFormProps)
     name: initialData?.name ?? "",
     code: initialData?.code ?? "",
     description: initialData?.description ?? "",
-    building: initialData?.building ?? "",
-    floor: initialData?.floor ?? "",
-    area: initialData?.area ?? "",
-    responsible: initialData?.responsible ?? "",
   }))
   const [errors, setErrors] = React.useState<FormErrors>({})
   const [isLoading, setIsLoading] = React.useState(false)
@@ -158,52 +150,6 @@ export function LocationForm({ mode, initialData, onSubmit }: LocationFormProps)
               onChange={handleInputChange}
               disabled={isLoading}
               rows={3}
-            />
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="space-y-2">
-              <Label htmlFor="building">Edificio</Label>
-              <Input
-                id="building"
-                name="building"
-                value={formData.building ?? ""}
-                onChange={handleInputChange}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="floor">Piso</Label>
-              <Input
-                id="floor"
-                name="floor"
-                value={formData.floor ?? ""}
-                onChange={handleInputChange}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="area">Area</Label>
-              <Input
-                id="area"
-                name="area"
-                value={formData.area ?? ""}
-                onChange={handleInputChange}
-                disabled={isLoading}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="responsible">Responsable</Label>
-            <Input
-              id="responsible"
-              name="responsible"
-              value={formData.responsible ?? ""}
-              onChange={handleInputChange}
-              disabled={isLoading}
             />
           </div>
         </CardContent>

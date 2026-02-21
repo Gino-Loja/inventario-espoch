@@ -29,6 +29,10 @@ export const item = pgTable(
       { onDelete: "set null" }
     ),
     detailLocation: text("detail_location"),
+    building: text("building"),
+    floor: text("floor"),
+    area: text("area"),
+    responsible: text("responsible"),
 
     status: itemStatusEnum("status").notNull(),
 

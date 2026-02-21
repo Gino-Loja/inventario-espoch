@@ -1,35 +1,40 @@
 import { listLocations } from "@/data/location-dto"
 import { LocationList } from "@/components/locations/location-list"
 import { deleteLocationAction } from "@/actions/location-actions"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-} from "@/components/ui/breadcrumb"
 import { isOk } from "@/lib/result"
+import type { PaginatedResult } from "@/data/types"
+import type { LocationDTO } from "@/data/types"
 
 export const dynamic = "force-dynamic"
 
-export default async function LocationPage() {
-  const result = await listLocations()
-  const locations = isOk(result) ? result.data : []
+type LocationPageProps = {
+  searchParams: Promise<{
+    page?: string
+    search?: string
+  }>
+}
 
-  return (
-    <div className="flex flex-1 flex-col gap-4">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbItem>
-            <BreadcrumbPage>Ubicaciones</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+const DEFAULT_PAGE_SIZE = 20
 
-      <LocationList locations={locations} onDelete={deleteLocationAction} />
-    </div>
+export default async function LocationPage({ searchParams }: LocationPageProps) {
+  const params = await searchParams
+  const page = params.page ? parseInt(params.page) : 1
+  const search = params.search ?? ""
+
+  const result = await listLocations(
+    { page, pageSize: DEFAULT_PAGE_SIZE },
+    { search }
   )
+
+  const emptyResult: PaginatedResult<LocationDTO> = {
+    items: [],
+    total: 0,
+    page: 1,
+    pageSize: DEFAULT_PAGE_SIZE,
+    totalPages: 0
+  }
+
+  const data = isOk(result) ? result.data : emptyResult
+
+  return <LocationList data={data} onDelete={deleteLocationAction} />
 }

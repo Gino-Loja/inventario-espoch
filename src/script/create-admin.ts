@@ -1,21 +1,11 @@
-import "dotenv/config";
-
-import { db } from "../db/db";
-import { auth } from "../lib/auth";
+import "dotenv/config"
+import { auth } from "./auth"
 
 async function main() {
-  console.log("🚀 Creando usuario administrador...");
-
-  const result = await db.execute("select 1");
-  if (!result.rows || result.rows.length === 0) {
-    console.log("❌ No se pudo conectar a la base de datos");
-    process.exit(1);
-  }
-
-  console.log("✅ Conexión a la base de datos exitosa");
+  console.log("Creando usuario administrador...")
 
   try {
-    const adminEmail = "ginoloja666@hotmail.com";
+    const adminEmail = "ginoloja666@hotmail.com"
 
     const newUser = await auth.api.createUser({
       body: {
@@ -24,14 +14,14 @@ async function main() {
         name: "gino",
         role: "admin",
       },
-    });
+    })
 
-    console.log("✅ Admin creado exitosamente");
+    console.log("Admin creado exitosamente:", newUser)
   } catch (error) {
-    console.log("⚠️ El admin ya existía o hubo un error:", error);
+    console.log("El admin ya existia o hubo un error:", error)
   } finally {
-    process.exit(0);
+    process.exit(0)
   }
 }
 
-main();
+main()

@@ -7,6 +7,10 @@ export type ItemDTO = {
   status: ItemStatus
   locationId: number | null
   detailLocation: string | null
+  building: string | null
+  floor: string | null
+  area: string | null
+  responsible: string | null
   brand: string | null
   model: string | null
   serialNumber: string | null
@@ -25,6 +29,10 @@ export type ItemCreateInput = {
   assetType?: string | null
   locationId?: number | null
   detailLocation?: string | null
+  building?: string | null
+  floor?: string | null
+  area?: string | null
+  responsible?: string | null
   status: ItemStatus
   acquisitionDate: Date
   price?: string | null
@@ -60,10 +68,6 @@ export type LocationDTO = {
   name: string
   code: string | null
   description: string | null
-  building: string | null
-  floor: string | null
-  area: string | null
-  responsible: string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -72,10 +76,23 @@ export type LocationCreateInput = {
   name: string
   code?: string | null
   description?: string | null
-  building?: string | null
-  floor?: string | null
-  area?: string | null
-  responsible?: string | null
 }
 
 export type LocationUpdateInput = Partial<LocationCreateInput>
+
+export type PaginationParams = {
+  page: number
+  pageSize: number
+}
+
+export type PaginatedResult<T> = {
+  items: T[]
+  total: number
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+export type LocationListFilters = {
+  search?: string
+}

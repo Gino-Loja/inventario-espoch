@@ -1,11 +1,11 @@
 import 'server-only'
 import { db } from '@/db/db'
 import { location } from '@/db/schemas/location-schema'
-import { eq } from 'drizzle-orm'
+import { eq, ilike, or, count, sql } from 'drizzle-orm'
 import { requireAuth } from './auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
 import { Result, Ok, Err } from '@/lib/result'
-import type { LocationDTO, LocationCreateInput, LocationUpdateInput } from './types'
+import type { LocationDTO, LocationCreateInput, LocationUpdateInput, PaginationParams, PaginatedResult, LocationListFilters } from './types'
 
 function toLocationDTO(row: typeof location.$inferSelect): LocationDTO {
   return {
@@ -13,10 +13,6 @@ function toLocationDTO(row: typeof location.$inferSelect): LocationDTO {
     name: row.name,
     code: row.code,
     description: row.description,
-    building: row.building,
-    floor: row.floor,
-    area: row.area,
-    responsible: row.responsible,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   }
@@ -34,13 +30,42 @@ function validateLocationInput(input: LocationCreateInput): void {
   }
 }
 
-export async function listLocations(): Promise<Result<LocationDTO[]>> {
+export async function listLocations(
+  params?: PaginationParams,
+  filters?: LocationListFilters
+): Promise<Result<PaginatedResult<LocationDTO>>> {
   try {
     await requireAuth()
 
-    const rows = await db.select().from(location).orderBy(location.name)
+    const page = params?.page ?? 1
+    const pageSize = params?.pageSize ?? 20
+    const offset = (page - 1) * pageSize
 
-    return Ok(rows.map(toLocationDTO))
+    let query = db.select().from(location)
+    let countQuery = db.select({ count: count() }).from(location)
+
+    if (filters?.search && filters.search.trim().length > 0) {
+      const searchTerm = `%${filters.search.trim()}%`
+      const searchCondition = or(
+        ilike(location.name, searchTerm),
+        ilike(location.code, searchTerm)
+      )
+      query = query.where(searchCondition) as typeof query
+      countQuery = countQuery.where(searchCondition) as typeof countQuery
+    }
+
+    const [rows, [{ count: total }]] = await Promise.all([
+      query.orderBy(location.name).limit(pageSize).offset(offset),
+      countQuery
+    ])
+
+    return Ok({
+      items: rows.map(toLocationDTO),
+      total: total,
+      page,
+      pageSize,
+      totalPages: Math.ceil(total / pageSize)
+    })
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof DuplicateError) {
       return Err(error)
