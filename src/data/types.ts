@@ -5,6 +5,7 @@ export type ItemDTO = {
   code: string
   name: string
   status: ItemStatus
+  quantity: number
   locationId: number | null
   detailLocation: string | null
   building: string | null
@@ -34,6 +35,7 @@ export type ItemCreateInput = {
   area?: string | null
   responsible?: string | null
   status: ItemStatus
+  quantity?: number
   acquisitionDate: Date
   price?: string | null
   insurancePolicy?: string | null

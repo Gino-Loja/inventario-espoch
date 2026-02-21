@@ -15,6 +15,7 @@ function toItemDTO(row: typeof item.$inferSelect, viewer: { role: string | null 
     code: row.code,
     name: row.name,
     status: row.status,
+    quantity: row.quantity,
     locationId: row.locationId,
     detailLocation: row.detailLocation,
     building: row.building,
@@ -103,6 +104,7 @@ export async function createItem(data: ItemCreateInput): Promise<ItemDTO> {
     .insert(item)
     .values({
       ...data,
+      quantity: data.quantity ?? 1,
       oldCode: data.oldCode ?? null,
       serialNumber: data.serialNumber ?? null,
       model: data.model ?? null,
@@ -145,22 +147,22 @@ export async function deleteItem(id: number): Promise<boolean> {
 export async function getDashboardStats(): Promise<DashboardStatsDTO> {
   const currentUser = await requireAuth()
 
-  const [totalResult] = await db.select({ count: count() }).from(item)
+  const [totalResult] = await db.select({ total: sql<number>`SUM(quantity)` }).from(item)
 
   const statusResults = await db
     .select({
       status: item.status,
-      count: count(),
+      count: sql<number>`SUM(quantity)`,
     })
     .from(item)
     .groupBy(item.status)
 
   const valueResult = canViewPrice(currentUser.user)
-    ? await db.select({ total: sql<string>`SUM(price::numeric)` }).from(item)
+    ? await db.select({ total: sql<string>`SUM(price::numeric * quantity)` }).from(item)
     : null
 
   const stats: DashboardStatsDTO = {
-    totalItems: totalResult.count,
+    totalItems: totalResult.total ?? 0,
     totalValue: valueResult ? parseFloat(valueResult[0]?.total ?? '0') : 0,
     itemsByStatus: {
       bueno: statusResults.find((r) => r.status === 'Bueno')?.count ?? 0,

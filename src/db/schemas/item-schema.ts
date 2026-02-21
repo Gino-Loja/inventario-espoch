@@ -6,6 +6,7 @@ import {
   numeric,
   pgEnum,
   index,
+  integer,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { location } from "./location-schema";
@@ -35,6 +36,7 @@ export const item = pgTable(
     responsible: text("responsible"),
 
     status: itemStatusEnum("status").notNull(),
+    quantity: integer("quantity").notNull().default(1),
 
     acquisitionDate: timestamp("acquisition_date", { withTimezone: true }).notNull(),
     price: numeric("price", { precision: 12, scale: 2 }),
