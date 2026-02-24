@@ -24,11 +24,12 @@ import {
 } from "@/components/ui/sidebar"
 import { IconSelector, IconSettings, IconLogout } from "@tabler/icons-react"
 import { authClient } from "@/lib/auth-client"
+import { useSession } from "@/lib/session-context"
 
 export function NavUser() {
   const { isMobile } = useSidebar()
   const router = useRouter()
-  const { data: session } = authClient.useSession()
+  const { session } = useSession()
 
   const user = session?.user
 

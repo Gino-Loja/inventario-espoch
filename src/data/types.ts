@@ -18,6 +18,8 @@ export type ItemDTO = {
   acquisitionDate: Date
   price: string | null
   acta: string | null
+  photos: string[] | null
+  locationName?: string | null
 }
 
 export type ItemCreateInput = {
@@ -44,6 +46,12 @@ export type ItemCreateInput = {
 }
 
 export type ItemUpdateInput = Partial<Omit<ItemCreateInput, 'code'>>
+
+export type ItemListFilters = {
+  search?: string
+  status?: ItemStatus
+  locationId?: number
+}
 
 export type UserDTO = {
   id: string
@@ -119,4 +127,10 @@ export type UserUpdateInput = {
   role?: string
   banned?: boolean
   banReason?: string
+}
+
+export type PresignedUploadUrl = {
+  uploadUrl: string
+  key: string
+  publicUrl: string
 }

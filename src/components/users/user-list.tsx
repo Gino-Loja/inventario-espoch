@@ -72,9 +72,15 @@ export function UserList({ data, onDelete, onBan, onUnban }: UserListProps) {
 
   React.useEffect(() => {
     const debounce = setTimeout(() => {
+      const currentSearch = searchParams.get("search") ?? ""
+      const currentRole = searchParams.get("role") ?? "all"
+      const newSearch = searchValue.trim()
+
+      if (currentSearch === newSearch && currentRole === roleFilter) return
+
       const params = new URLSearchParams(searchParams.toString())
-      if (searchValue.trim()) {
-        params.set("search", searchValue.trim())
+      if (newSearch) {
+        params.set("search", newSearch)
       } else {
         params.delete("search")
       }

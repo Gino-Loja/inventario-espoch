@@ -1,10 +1,11 @@
 "use client";
 
+import { useSession } from "./session-context";
 import { authClient } from "./auth-client";
 import { roles, type Role } from "./access-control";
 
 export function usePermissions() {
-  const { data: session } = authClient.useSession();
+  const { session } = useSession();
 
   const role = session?.user?.role as Role | undefined;
 

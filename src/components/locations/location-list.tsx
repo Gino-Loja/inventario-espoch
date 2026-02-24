@@ -33,9 +33,13 @@ export function LocationList({ data, onDelete }: LocationListProps) {
 
   React.useEffect(() => {
     const debounce = setTimeout(() => {
+      const currentSearch = searchParams.get("search") ?? ""
+      const newSearch = searchValue.trim()
+      if (currentSearch === newSearch) return
+
       const params = new URLSearchParams(searchParams.toString())
-      if (searchValue.trim()) {
-        params.set("search", searchValue.trim())
+      if (newSearch) {
+        params.set("search", newSearch)
       } else {
         params.delete("search")
       }

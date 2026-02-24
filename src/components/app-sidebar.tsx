@@ -39,13 +39,13 @@ const data = {
       icon: <IconMapPin />,
     },
     {
-      title: "Inventario",
-      url: "/dashboard/inventario",
+      title: "Items",
+      url: "/items",
       icon: <IconBox />,
       items: [
-        { title: "Productos", url: "/dashboard/inventario/productos" },
-        { title: "Movimientos", url: "/dashboard/inventario/movimientos" },
-        { title: "Stock", url: "/dashboard/inventario/stock" },
+        { title: "Listado", url: "/items" },
+        { title: "Importar", url: "/items/import" },
+        { title: "Mover items", url: "/items/move" },
       ],
     },
     {

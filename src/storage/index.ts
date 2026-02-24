@@ -12,4 +12,4 @@ export type {
 
 export { getStorageConfig, type StorageConfig } from "./config";
 
-export { MinioAdapter } from "./adapters/minio.adapter";
+export { S3Adapter } from "./adapters/s3.adapter";

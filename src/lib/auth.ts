@@ -10,8 +10,6 @@ import {
 } from "./email";
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_BASE_URL,
-
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

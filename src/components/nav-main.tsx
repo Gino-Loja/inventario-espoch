@@ -44,8 +44,12 @@ export function NavMain({
           if (!hasSubItems) {
             return (
               <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild tooltip={item.title} isActive={isActive}>
-                  <Link href={item.url}>
+                <SidebarMenuButton 
+                  asChild 
+                  tooltip={item.title} 
+                  isActive={isActive}
+                >
+                  <Link href={item.url} className={isActive ? "!bg-primary !text-primary-foreground hover:!bg-primary/90 hover:!text-primary-foreground" : ""}>
                     {item.icon}
                     <span>{item.title}</span>
                   </Link>
@@ -63,7 +67,11 @@ export function NavMain({
             >
               <SidebarMenuItem>
                 <CollapsibleTrigger asChild>
-                  <SidebarMenuButton tooltip={item.title} isActive={isActive}>
+                  <SidebarMenuButton 
+                    tooltip={item.title} 
+                    isActive={isActive}
+                    className={isActive ? "!bg-primary !text-primary-foreground hover:!bg-primary/90 hover:!text-primary-foreground" : ""}
+                  >
                     {item.icon}
                     <span>{item.title}</span>
                     <IconChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
@@ -75,8 +83,11 @@ export function NavMain({
                       const subIsActive = pathname === subItem.url
                       return (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild isActive={subIsActive}>
-                            <Link href={subItem.url}>
+                          <SidebarMenuSubButton 
+                            asChild 
+                            isActive={subIsActive}
+                          >
+                            <Link href={subItem.url} className={subIsActive ? "!bg-primary !text-primary-foreground hover:!bg-primary/90 hover:!text-primary-foreground" : ""}>
                               <span>{subItem.title}</span>
                             </Link>
                           </SidebarMenuSubButton>

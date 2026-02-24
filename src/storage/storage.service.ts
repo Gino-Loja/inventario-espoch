@@ -8,14 +8,14 @@ import type {
   PresignedUrlOptions,
   UploadResult,
 } from "./types";
-import { MinioAdapter } from "./adapters";
+import { S3Adapter } from "./adapters";
 import { BUCKETS, getStorageConfig, type BucketName } from "./config";
 
 class StorageService {
   private adapter: IStorageAdapter;
   private config: ReturnType<typeof getStorageConfig>;
 
-  constructor(adapter: IStorageAdapter = new MinioAdapter()) {
+  constructor(adapter: IStorageAdapter = new S3Adapter()) {
     this.adapter = adapter;
     this.config = getStorageConfig();
   }
