@@ -50,7 +50,7 @@ const data = {
     },
     {
       title: "Categorias",
-      url: "/dashboard/categorias",
+      url: "/category",
       icon: <IconCategory />,
     },
     {

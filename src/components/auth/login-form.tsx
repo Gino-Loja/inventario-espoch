@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { IconLoader2, IconMail, IconLock } from "@tabler/icons-react";
+import { toast } from "sonner";
 
 const loginSchema = z.object({
   email: z
@@ -74,25 +75,24 @@ export function LoginForm() {
       if (error) {
         switch (error.code) {
           case "INVALID_EMAIL_OR_PASSWORD":
-            setErrors({ general: "Correo o contrasena incorrectos" });
+            toast.error("Correo o contrasena incorrectos");
             break;
           case "EMAIL_NOT_VERIFIED":
-            setErrors({
-              general: "Por favor verifica tu correo antes de iniciar sesion",
-            });
+            toast.error("Por favor verifica tu correo antes de iniciar sesion");
             break;
           default:
-            setErrors({ general: error.message ?? "Error al iniciar sesion" });
+            toast.error(error.message ?? "Error al iniciar sesion");
         }
         return;
       }
 
       if (data) {
+        toast.success("Sesion iniciada correctamente");
         router.push("/dashboard");
         router.refresh();
       }
     } catch {
-      setErrors({ general: "Ocurrio un error inesperado" });
+      toast.error("Ocurrio un error inesperado");
     } finally {
       setIsLoading(false);
     }
@@ -110,12 +110,6 @@ export function LoginForm() {
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
-          {errors.general && (
-            <div className="bg-destructive/10 text-destructive rounded-lg px-4 py-3 text-sm">
-              {errors.general}
-            </div>
-          )}
-
           <div className="space-y-2">
             <Label htmlFor="email">Correo electronico</Label>
             <div className="relative">

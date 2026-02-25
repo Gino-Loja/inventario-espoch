@@ -29,6 +29,7 @@ export const item = pgTable(
       () => location.id,
       { onDelete: "set null" }
     ),
+    categoryId: bigint("category_id", { mode: "number" }),
     detailLocation: text("detail_location"),
     building: text("building"),
     floor: text("floor"),
@@ -51,7 +52,10 @@ export const item = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("item_location_id_idx").on(table.locationId)]
+  (table) => [
+    index("item_location_id_idx").on(table.locationId),
+    index("item_category_id_idx").on(table.categoryId)
+  ]
 );
 
 export const itemRelations = relations(item, ({ one }) => ({

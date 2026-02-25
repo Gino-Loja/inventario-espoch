@@ -22,6 +22,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { IconLoader2 } from "@tabler/icons-react"
+import { toast } from "sonner"
 import type { UserDTO } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
@@ -94,14 +95,15 @@ export function UserForm({ mode, initialData, onSubmit }: UserFormProps) {
       const response = await onSubmit(submitData as UserFormInput)
 
       if (!response.ok) {
-        setErrors({ general: response.error.message })
+        toast.error(response.error.message)
         return
       }
 
+      toast.success(mode === "create" ? "Usuario creado exitosamente" : "Usuario actualizado exitosamente")
       router.push("/user")
       router.refresh()
     } catch {
-      setErrors({ general: "Ocurrio un error inesperado" })
+      toast.error("Ocurrio un error inesperado")
     } finally {
       setIsLoading(false)
     }
@@ -121,12 +123,6 @@ export function UserForm({ mode, initialData, onSubmit }: UserFormProps) {
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
-          {errors.general && (
-            <div className="bg-destructive/10 text-destructive rounded-lg px-4 py-3 text-sm">
-              {errors.general}
-            </div>
-          )}
-
           <div className="space-y-2">
             <Label htmlFor="name">
               Nombre <span className="text-destructive">*</span>

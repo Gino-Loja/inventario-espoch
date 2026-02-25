@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { auth } from "@/lib/auth"
 import {
   listUsers,
   getUserById,
@@ -64,6 +65,22 @@ export async function updateUserAction(
 export async function deleteUserAction(
   userId: string
 ): Promise<ActionResult<boolean>> {
+  const session = await auth.api.getSession()
+
+  if (!session) {
+    return {
+      ok: false,
+      error: { message: "Debes iniciar sesion para eliminar usuarios" }
+    }
+  }
+
+  if (session.user.id === userId) {
+    return {
+      ok: false,
+      error: { message: "No puedes eliminar tu propia cuenta" }
+    }
+  }
+
   const result = await deleteUser(userId)
 
   if (result.ok) {

@@ -15,6 +15,13 @@
       "when": 1771677006290,
       "tag": "0001_add-field-cuantity-table-item",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1771902376949,
+      "tag": "0002_short_wolverine",
+      "breakpoints": true
     }
   ]
 }

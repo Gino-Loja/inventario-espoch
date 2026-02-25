@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { DynamicBreadcrumb } from "@/components/dynamic-breadcrumb"
 import { SessionProvider } from "@/lib/session-context"
+import { Toaster } from "@/components/ui/sonner"
 
 export const dynamic = "force-dynamic"
 
@@ -36,6 +37,7 @@ export default async function WorkspaceLayout({
             </main>
           </SidebarInset>
         </SidebarProvider>
+        <Toaster position="top-right" richColors />
       </TooltipProvider>
     </SessionProvider>
   )

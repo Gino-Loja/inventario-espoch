@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { IconLoader2, IconMail, IconArrowLeft } from "@tabler/icons-react";
+import { toast } from "sonner";
 import Link from "next/link";
 
 const forgotPasswordSchema = z.object({
@@ -67,13 +68,13 @@ export function ForgotPasswordForm() {
       });
 
       if (error) {
-        setErrors({ general: error.message ?? "Error al enviar el correo" });
+        toast.error(error.message ?? "Error al enviar el correo");
         return;
       }
 
       setIsSuccess(true);
     } catch {
-      setErrors({ general: "Ocurrio un error inesperado" });
+      toast.error("Ocurrio un error inesperado");
     } finally {
       setIsLoading(false);
     }
@@ -115,12 +116,6 @@ export function ForgotPasswordForm() {
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
-          {errors.general && (
-            <div className="bg-destructive/10 text-destructive rounded-lg px-4 py-3 text-sm">
-              {errors.general}
-            </div>
-          )}
-
           <div className="space-y-2">
             <Label htmlFor="email">Correo electronico</Label>
             <div className="relative">

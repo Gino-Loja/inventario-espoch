@@ -7,6 +7,7 @@ export type ItemDTO = {
   status: ItemStatus
   quantity: number
   locationId: number | null
+  categoryId: number | null
   detailLocation: string | null
   building: string | null
   floor: string | null
@@ -20,6 +21,7 @@ export type ItemDTO = {
   acta: string | null
   photos: string[] | null
   locationName?: string | null
+  categoryName?: string | null
 }
 
 export type ItemCreateInput = {
@@ -31,6 +33,7 @@ export type ItemCreateInput = {
   brand?: string | null
   assetType?: string | null
   locationId?: number | null
+  categoryId?: number | null
   detailLocation?: string | null
   building?: string | null
   floor?: string | null
@@ -51,6 +54,7 @@ export type ItemListFilters = {
   search?: string
   status?: ItemStatus
   locationId?: number
+  categoryId?: number
 }
 
 export type UserDTO = {
@@ -133,4 +137,25 @@ export type PresignedUploadUrl = {
   uploadUrl: string
   key: string
   publicUrl: string
+}
+
+export type CategoryDTO = {
+  id: number
+  name: string
+  code: string | null
+  description: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+export type CategoryCreateInput = {
+  name: string
+  code?: string | null
+  description?: string | null
+}
+
+export type CategoryUpdateInput = Partial<CategoryCreateInput>
+
+export type CategoryListFilters = {
+  search?: string
 }

@@ -14,14 +14,14 @@ import { PhotoCarousel, DocumentViewer } from "@/components/media"
 import { isOk } from "@/lib/result"
 import type { ItemStatus } from "@/data/types"
 
-function getStatusBadgeVariant(status: ItemStatus): "default" | "secondary" | "destructive" {
+function getStatusBadgeVariant(status: ItemStatus): "success" | "warning" | "error" {
   switch (status) {
     case "Bueno":
-      return "default"
+      return "success"
     case "Regular":
-      return "secondary"
+      return "warning"
     case "Malo":
-      return "destructive"
+      return "error"
   }
 }
 

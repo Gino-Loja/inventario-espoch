@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { IconLoader2 } from "@tabler/icons-react"
+import { toast } from "sonner"
 import type { LocationDTO } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
@@ -74,14 +75,15 @@ export function LocationForm({ mode, initialData, onSubmit }: LocationFormProps)
       const response = await onSubmit(result.data)
 
       if (!response.ok) {
-        setErrors({ general: response.error.message })
+        toast.error(response.error.message)
         return
       }
 
+      toast.success(mode === "create" ? "Ubicacion creada exitosamente" : "Ubicacion actualizada exitosamente")
       router.push("/location")
       router.refresh()
     } catch {
-      setErrors({ general: "Ocurrio un error inesperado" })
+      toast.error("Ocurrio un error inesperado")
     } finally {
       setIsLoading(false)
     }
@@ -101,12 +103,6 @@ export function LocationForm({ mode, initialData, onSubmit }: LocationFormProps)
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
-          {errors.general && (
-            <div className="bg-destructive/10 text-destructive rounded-lg px-4 py-3 text-sm">
-              {errors.general}
-            </div>
-          )}
-
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="name">

@@ -2,7 +2,7 @@
 
 import { createItemAction } from "@/actions/item-actions"
 import { ItemForm } from "@/components/items/item-form"
-import type { ItemDTO, LocationDTO } from "@/data/types"
+import type { ItemDTO, LocationDTO, CategoryDTO } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
 type FormInput = {
@@ -14,6 +14,7 @@ type FormInput = {
   model?: string
   serialNumber?: string
   locationId?: number | null
+  categoryId?: number | null
   detailLocation?: string
   building?: string
   floor?: string
@@ -27,9 +28,10 @@ type FormInput = {
 
 type ItemCreateClientProps = {
   locations: LocationDTO[]
+  categories: CategoryDTO[]
 }
 
-export function ItemCreateClient({ locations }: ItemCreateClientProps) {
+export function ItemCreateClient({ locations, categories }: ItemCreateClientProps) {
   const handleSubmit = async (data: FormInput): Promise<ActionResult<ItemDTO>> => {
     return createItemAction({
       code: data.code,
@@ -40,6 +42,7 @@ export function ItemCreateClient({ locations }: ItemCreateClientProps) {
       model: data.model ?? null,
       serialNumber: data.serialNumber ?? null,
       locationId: data.locationId ?? null,
+      categoryId: data.categoryId ?? null,
       detailLocation: data.detailLocation ?? null,
       building: data.building ?? null,
       floor: data.floor ?? null,
@@ -56,6 +59,7 @@ export function ItemCreateClient({ locations }: ItemCreateClientProps) {
     <ItemForm
       mode="create"
       locations={locations}
+      categories={categories}
       onSubmit={handleSubmit}
     />
   )

@@ -24,7 +24,8 @@ import {
 import { IconLoader2, IconUpload } from "@tabler/icons-react"
 import { PhotoCarouselEditable } from "@/components/media/photo-carousel"
 import { DocumentViewerEditable } from "@/components/media/document-viewer"
-import type { ItemDTO, ItemStatus, LocationDTO } from "@/data/types"
+import { toast } from "sonner"
+import type { ItemDTO, ItemStatus, LocationDTO, CategoryDTO } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
 const itemSchema = z.object({
@@ -36,6 +37,7 @@ const itemSchema = z.object({
   model: z.string().optional(),
   serialNumber: z.string().optional(),
   locationId: z.number().nullable().optional(),
+  categoryId: z.number().nullable().optional(),
   detailLocation: z.string().optional(),
   building: z.string().optional(),
   floor: z.string().optional(),
@@ -53,10 +55,11 @@ type ItemFormProps = {
   mode: "create" | "edit"
   initialData?: ItemDTO | null
   locations: LocationDTO[]
+  categories: CategoryDTO[]
   onSubmit: (data: ItemFormInput & { photos?: string[]; acta?: string }) => Promise<ActionResult<ItemDTO>>
 }
 
-export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormProps) {
+export function ItemForm({ mode, initialData, locations, categories, onSubmit }: ItemFormProps) {
   const router = useRouter()
   const [formData, setFormData] = React.useState<ItemFormInput>(() => ({
     code: initialData?.code ?? "",
@@ -67,6 +70,7 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
     model: initialData?.model ?? "",
     serialNumber: initialData?.serialNumber ?? "",
     locationId: initialData?.locationId ?? null,
+    categoryId: initialData?.categoryId ?? null,
     detailLocation: initialData?.detailLocation ?? "",
     building: initialData?.building ?? "",
     floor: initialData?.floor ?? "",
@@ -107,6 +111,13 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
     }))
   }
 
+  const handleCategoryChange = (value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      categoryId: value === "none" ? null : parseInt(value),
+    }))
+  }
+
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -124,14 +135,14 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
 
       if (!response.ok) {
         const error = await response.json()
-        setErrors({ general: error.message || "Error al subir la imagen" })
+        toast.error(error.message || "Error al subir la imagen")
         return
       }
 
       const data = await response.json()
       setPhotos((prev) => [...prev, data.url])
     } catch {
-      setErrors({ general: "Error al subir la imagen" })
+      toast.error("Error al subir la imagen")
     } finally {
       setUploadingPhoto(false)
       e.target.value = ""
@@ -155,14 +166,14 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
 
       if (!response.ok) {
         const error = await response.json()
-        setErrors({ general: error.message || "Error al subir el acta" })
+        toast.error(error.message || "Error al subir el acta")
         return
       }
 
       const data = await response.json()
       setActaKey(`${data.bucket}/${data.key}`)
     } catch {
-      setErrors({ general: "Error al subir el acta" })
+      toast.error("Error al subir el acta")
     } finally {
       setUploadingActa(false)
       e.target.value = ""
@@ -199,14 +210,15 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
       })
 
       if (!response.ok) {
-        setErrors({ general: response.error.message })
+        toast.error(response.error.message)
         return
       }
 
+      toast.success(mode === "create" ? "Item creado exitosamente" : "Item actualizado exitosamente")
       router.push("/items")
       router.refresh()
     } catch {
-      setErrors({ general: "Ocurrio un error inesperado" })
+      toast.error("Ocurrio un error inesperado")
     } finally {
       setIsLoading(false)
     }
@@ -224,12 +236,6 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-6">
-          {errors.general && (
-            <div className="bg-destructive/10 text-destructive rounded-lg px-4 py-3 text-sm">
-              {errors.general}
-            </div>
-          )}
-
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="code">
@@ -368,22 +374,32 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="categoryId">Categoria</Label>
+              <Select
+                value={formData.categoryId?.toString() ?? "none"}
+                onValueChange={handleCategoryChange}
+                disabled={isLoading}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccionar categoria" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Sin categoria</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id.toString()}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="building">Edificio</Label>
               <Input
                 id="building"
                 name="building"
                 value={formData.building}
-                onChange={handleInputChange}
-                disabled={isLoading}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="floor">Piso</Label>
-              <Input
-                id="floor"
-                name="floor"
-                value={formData.floor}
                 onChange={handleInputChange}
                 disabled={isLoading}
               />

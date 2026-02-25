@@ -12,8 +12,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { IconEdit, IconPlus, IconTrash, IconMapPin, IconAlertCircle, IconSearch } from "@tabler/icons-react"
+import { IconEdit, IconPlus, IconTrash, IconMapPin, IconSearch } from "@tabler/icons-react"
 import { Pagination } from "@/components/ui/pagination"
+import { toast } from "sonner"
 import type { LocationDTO, PaginatedResult } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
@@ -26,7 +27,6 @@ export function LocationList({ data, onDelete }: LocationListProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [deletingId, setDeletingId] = React.useState<number | null>(null)
-  const [error, setError] = React.useState<string | null>(null)
   const [searchValue, setSearchValue] = React.useState(searchParams.get("search") ?? "")
 
   const currentPage = searchParams.get("page") ? parseInt(searchParams.get("page")!) : 1
@@ -60,16 +60,18 @@ export function LocationList({ data, onDelete }: LocationListProps) {
     if (!confirm("¿Estas seguro de eliminar esta ubicacion?")) return
 
     setDeletingId(id)
-    setError(null)
 
     try {
       const result = await onDelete(id)
 
       if (!result.ok) {
-        setError(result.error.message)
+        toast.error(result.error.message)
+      } else {
+        toast.success("Ubicacion eliminada exitosamente")
+        router.refresh()
       }
     } catch {
-      setError("Ocurrio un error inesperado al eliminar")
+      toast.error("Ocurrio un error inesperado al eliminar")
     } finally {
       setDeletingId(null)
     }
@@ -97,20 +99,6 @@ export function LocationList({ data, onDelete }: LocationListProps) {
         </Button>
       </CardHeader>
       <CardContent>
-        {error && (
-          <div className="bg-destructive/10 text-destructive mb-4 flex items-center gap-2 rounded-lg px-4 py-3 text-sm">
-            <IconAlertCircle size={16} />
-            {error}
-            <button
-              onClick={() => setError(null)}
-              className="ml-auto hover:text-destructive/80"
-              aria-label="Cerrar error"
-            >
-              ×
-            </button>
-          </div>
-        )}
-
         <div className="mb-4">
           <div className="relative">
             <IconSearch className="text-muted-foreground absolute left-3 top-1/2 size-4 -translate-y-1/2" />

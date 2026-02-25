@@ -2,6 +2,7 @@ import 'server-only'
 import { db } from '@/db/db'
 import { item } from '@/db/schemas/item-schema'
 import { location } from '@/db/schemas/location-schema'
+import { category } from '@/db/schemas/category-schema'
 import { eq, ilike, or, and, count, desc, inArray } from 'drizzle-orm'
 import { requireAuth, requirePermission } from './auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
@@ -12,7 +13,12 @@ function canViewPrice(viewer: { role: string | null }): boolean {
   return viewer.role === 'admin'
 }
 
-function toItemDTO(row: typeof item.$inferSelect, viewer: { role: string | null }, locationName?: string | null): ItemDTO {
+function toItemDTO(
+  row: typeof item.$inferSelect, 
+  viewer: { role: string | null }, 
+  locationName?: string | null,
+  categoryName?: string | null
+): ItemDTO {
   return {
     id: row.id,
     code: row.code,
@@ -20,6 +26,7 @@ function toItemDTO(row: typeof item.$inferSelect, viewer: { role: string | null 
     status: row.status,
     quantity: row.quantity,
     locationId: row.locationId,
+    categoryId: row.categoryId,
     detailLocation: row.detailLocation,
     building: row.building,
     floor: row.floor,
@@ -33,6 +40,7 @@ function toItemDTO(row: typeof item.$inferSelect, viewer: { role: string | null 
     acta: row.acta,
     photos: row.photos,
     locationName: locationName ?? null,
+    categoryName: categoryName ?? null,
   }
 }
 
@@ -88,6 +96,10 @@ export async function listItems(
       conditions.push(eq(item.locationId, filters.locationId))
     }
 
+    if (filters?.categoryId) {
+      conditions.push(eq(item.categoryId, filters.categoryId))
+    }
+
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
     const [rows, [{ count: total }]] = await Promise.all([
@@ -95,9 +107,11 @@ export async function listItems(
         .select({
           item: item,
           location: location,
+          category: category,
         })
         .from(item)
         .leftJoin(location, eq(item.locationId, location.id))
+        .leftJoin(category, eq(item.categoryId, category.id))
         .where(whereClause)
         .orderBy(desc(item.createdAt))
         .limit(pageSize)
@@ -108,7 +122,7 @@ export async function listItems(
     const currentUser = await requireAuth()
 
     return Ok({
-      items: rows.map((row) => toItemDTO(row.item, currentUser.user, row.location?.name)),
+      items: rows.map((row) => toItemDTO(row.item, currentUser.user, row.location?.name, row.category?.name)),
       total: total,
       page,
       pageSize,
@@ -134,9 +148,11 @@ export async function getItemById(id: number): Promise<Result<ItemDTO>> {
       .select({
         item: item,
         location: location,
+        category: category,
       })
       .from(item)
       .leftJoin(location, eq(item.locationId, location.id))
+      .leftJoin(category, eq(item.categoryId, category.id))
       .where(eq(item.id, id))
       .limit(1)
 
@@ -144,7 +160,7 @@ export async function getItemById(id: number): Promise<Result<ItemDTO>> {
       throw new NotFoundError('Item', id)
     }
 
-    return Ok(toItemDTO(row.item, currentUser.user, row.location?.name))
+    return Ok(toItemDTO(row.item, currentUser.user, row.location?.name, row.category?.name))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
       return Err(error)
@@ -165,9 +181,11 @@ export async function getItemByCode(code: string): Promise<Result<ItemDTO>> {
       .select({
         item: item,
         location: location,
+        category: category,
       })
       .from(item)
       .leftJoin(location, eq(item.locationId, location.id))
+      .leftJoin(category, eq(item.categoryId, category.id))
       .where(eq(item.code, code))
       .limit(1)
 
@@ -175,7 +193,7 @@ export async function getItemByCode(code: string): Promise<Result<ItemDTO>> {
       throw new NotFoundError('Item con codigo', code)
     }
 
-    return Ok(toItemDTO(row.item, currentUser.user, row.location?.name))
+    return Ok(toItemDTO(row.item, currentUser.user, row.location?.name, row.category?.name))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
       return Err(error)
@@ -211,6 +229,7 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
         brand: input.brand ?? null,
         assetType: input.assetType ?? null,
         locationId: input.locationId ?? null,
+        categoryId: input.categoryId ?? null,
         detailLocation: input.detailLocation ?? null,
         building: input.building ?? null,
         floor: input.floor ?? null,

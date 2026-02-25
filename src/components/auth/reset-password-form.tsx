@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { IconLoader2, IconLock, IconCheck } from "@tabler/icons-react";
+import { toast } from "sonner";
 
 const resetPasswordSchema = z
   .object({
@@ -78,7 +79,7 @@ export function ResetPasswordForm() {
     }
 
     if (!token) {
-      setErrors({ general: "Token de recuperacion invalido" });
+      toast.error("Token de recuperacion invalido");
       setIsLoading(false);
       return;
     }
@@ -92,24 +93,21 @@ export function ResetPasswordForm() {
       if (error) {
         switch (error.code) {
           case "INVALID_TOKEN":
-            setErrors({
-              general: "El enlace de recuperacion es invalido o ha expirado",
-            });
+            toast.error("El enlace de recuperacion es invalido o ha expirado");
             break;
           default:
-            setErrors({
-              general: error.message ?? "Error al restablecer la contrasena",
-            });
+            toast.error(error.message ?? "Error al restablecer la contrasena");
         }
         return;
       }
 
+      toast.success("Contrasena restablecida exitosamente");
       setIsSuccess(true);
       setTimeout(() => {
         router.push("/login");
       }, 2000);
     } catch {
-      setErrors({ general: "Ocurrio un error inesperado" });
+      toast.error("Ocurrio un error inesperado");
     } finally {
       setIsLoading(false);
     }
@@ -169,12 +167,6 @@ export function ResetPasswordForm() {
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
-          {errors.general && (
-            <div className="bg-destructive/10 text-destructive rounded-lg px-4 py-3 text-sm">
-              {errors.general}
-            </div>
-          )}
-
           <div className="space-y-2">
             <Label htmlFor="password">Nueva contrasena</Label>
             <div className="relative">
