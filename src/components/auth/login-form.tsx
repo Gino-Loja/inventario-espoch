@@ -30,7 +30,9 @@ const loginSchema = z.object({
 });
 
 type LoginForm = z.infer<typeof loginSchema>;
-type FormErrors = Partial<Record<keyof LoginForm, string>> & { general?: string };
+type FormErrors = Partial<Record<keyof LoginForm, string>> & {
+  general?: string;
+};
 
 export function LoginForm() {
   const router = useRouter();
@@ -100,9 +102,9 @@ export function LoginForm() {
 
   return (
     <Card className="w-full max-w-md">
-      <CardHeader className="space-y-1">
+      <CardHeader className="space-y-1 text-center">
         <CardTitle className="text-2xl font-semibold tracking-tight">
-          Iniciar sesion
+          Ingreso al sistema
         </CardTitle>
         <CardDescription>
           Ingresa tu correo y contrasena para acceder

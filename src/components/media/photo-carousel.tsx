@@ -4,6 +4,13 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
+  CarouselNext,
+} from "@/components/ui/carousel"
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -23,13 +30,6 @@ type PhotoCarouselProps = {
   className?: string
 }
 
-type PhotoCarouselPreviewProps = {
-  photos: string[]
-  onOpenLightbox: (index: number) => void
-  onRemove?: (index: number) => void
-  className?: string
-}
-
 type LightboxProps = {
   photos: string[]
   initialIndex: number
@@ -46,51 +46,6 @@ function normalizePhotoUrl(url: string): string {
     return `/api/files${urlObj.pathname}`
   }
   return url
-}
-
-function PhotoCarouselPreview({ photos, onOpenLightbox, onRemove, className }: PhotoCarouselPreviewProps) {
-  if (photos.length === 0) return null
-
-  return (
-    <div className={cn("flex flex-wrap gap-3", className)}>
-      {photos.map((photo, index) => {
-        const normalizedUrl = normalizePhotoUrl(photo)
-        return (
-          <div
-            key={`${photo}-${index}`}
-            className="group relative"
-          >
-            <button
-              type="button"
-              onClick={() => onOpenLightbox(index)}
-              className="focus:ring-ring relative h-20 w-20 overflow-hidden rounded-lg border ring-offset-background transition-all hover:ring-2 focus:outline-none focus:ring-2"
-            >
-              <img
-                src={normalizedUrl}
-                alt={`Foto ${index + 1}`}
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
-                <IconZoomIn className="size-5 text-white opacity-0 transition-opacity group-hover:opacity-100" />
-              </div>
-            </button>
-            {onRemove && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onRemove(index)
-                }}
-                className="bg-destructive text-destructive-foreground absolute -right-1.5 -top-1.5 rounded-full p-0.5 opacity-0 transition-opacity group-hover:opacity-100"
-              >
-                <IconX size={12} />
-              </button>
-            )}
-          </div>
-        )
-      })}
-    </div>
-  )
 }
 
 function Lightbox({ photos, initialIndex, open, onOpenChange }: LightboxProps) {
@@ -260,13 +215,25 @@ function Lightbox({ photos, initialIndex, open, onOpenChange }: LightboxProps) {
 export function PhotoCarousel({ photos, className }: PhotoCarouselProps) {
   const [lightboxOpen, setLightboxOpen] = React.useState(false)
   const [lightboxIndex, setLightboxIndex] = React.useState(0)
+  const [api, setApi] = React.useState<any>(null)
+
+  const normalizedPhotos = React.useMemo(() => 
+    photos.map(normalizePhotoUrl), 
+    [photos]
+  )
 
   const handleOpenLightbox = (index: number) => {
     setLightboxIndex(index)
     setLightboxOpen(true)
   }
 
-  if (photos.length === 0) {
+  React.useEffect(() => {
+    if (api && lightboxOpen) {
+      api.scrollTo(lightboxIndex)
+    }
+  }, [lightboxIndex, api, lightboxOpen])
+
+  if (normalizedPhotos.length === 0) {
     return (
       <p className="text-muted-foreground text-sm italic">
         Sin fotos
@@ -274,20 +241,88 @@ export function PhotoCarousel({ photos, className }: PhotoCarouselProps) {
     )
   }
 
+  if (normalizedPhotos.length === 1) {
+    return (
+      <div className={className}>
+        <button
+          type="button"
+          onClick={() => handleOpenLightbox(0)}
+          className="focus:ring-ring relative aspect-video w-full overflow-hidden rounded-lg border ring-offset-background transition-all hover:ring-2 focus:outline-none focus:ring-2"
+        >
+          <img
+            src={normalizedPhotos[0]}
+            alt="Foto 1"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors hover:bg-black/20">
+            <IconZoomIn className="size-8 text-white opacity-0 transition-opacity hover:opacity-100" />
+          </div>
+        </button>
+        <Lightbox
+          photos={photos}
+          initialIndex={0}
+          open={lightboxOpen}
+          onOpenChange={setLightboxOpen}
+        />
+      </div>
+    )
+  }
+
   return (
-    <>
-      <PhotoCarouselPreview
-        photos={photos}
-        onOpenLightbox={handleOpenLightbox}
-        className={className}
-      />
+    <div className={cn("space-y-4", className)}>
+      <Carousel
+        setApi={setApi}
+        className="w-full"
+        opts={{
+          loop: true,
+        }}
+      >
+        <CarouselContent>
+          {normalizedPhotos.map((photo, index) => (
+            <CarouselItem key={`slide-${index}`}>
+              <button
+                type="button"
+                onClick={() => handleOpenLightbox(index)}
+                className="focus:ring-ring relative aspect-video w-full overflow-hidden rounded-lg border ring-offset-background transition-all hover:ring-2 focus:outline-none focus:ring-2"
+              >
+                <img
+                  src={photo}
+                  alt={`Foto ${index + 1}`}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors hover:bg-black/20">
+                  <IconZoomIn className="size-8 text-white opacity-0 transition-opacity hover:opacity-100" />
+                </div>
+              </button>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="left-2" />
+        <CarouselNext className="right-2" />
+      </Carousel>
+
+      <div className="flex justify-center gap-2">
+        {normalizedPhotos.map((_, index) => (
+          <button
+            key={`indicator-${index}`}
+            type="button"
+            onClick={() => api?.scrollTo(index)}
+            className={cn(
+              "h-2 w-2 rounded-full transition-all",
+              "bg-border hover:bg-muted-foreground/50",
+              index === lightboxIndex && "bg-primary"
+            )}
+          />
+        ))}
+      </div>
+
       <Lightbox
         photos={photos}
         initialIndex={lightboxIndex}
         open={lightboxOpen}
         onOpenChange={setLightboxOpen}
       />
-    </>
+    </div>
   )
 }
 
@@ -298,13 +333,25 @@ export function PhotoCarouselEditable({
 }: PhotoCarouselProps & { onRemove: (index: number) => void }) {
   const [lightboxOpen, setLightboxOpen] = React.useState(false)
   const [lightboxIndex, setLightboxIndex] = React.useState(0)
+  const [api, setApi] = React.useState<any>(null)
+
+  const normalizedPhotos = React.useMemo(() => 
+    photos.map(normalizePhotoUrl), 
+    [photos]
+  )
 
   const handleOpenLightbox = (index: number) => {
     setLightboxIndex(index)
     setLightboxOpen(true)
   }
 
-  if (photos.length === 0) {
+  React.useEffect(() => {
+    if (api && lightboxOpen) {
+      api.scrollTo(lightboxIndex)
+    }
+  }, [lightboxIndex, api, lightboxOpen])
+
+  if (normalizedPhotos.length === 0) {
     return (
       <p className="text-muted-foreground text-sm italic">
         Sin fotos
@@ -312,20 +359,105 @@ export function PhotoCarouselEditable({
     )
   }
 
+  if (normalizedPhotos.length === 1) {
+    return (
+      <div className={cn("space-y-4", className)}>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => handleOpenLightbox(0)}
+            className="focus:ring-ring relative aspect-video w-full overflow-hidden rounded-lg border ring-offset-background transition-all hover:ring-2 focus:outline-none focus:ring-2"
+          >
+            <img
+              src={normalizedPhotos[0]}
+              alt="Foto 1"
+              className="h-full w-full object-cover"
+            />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              onRemove(0)
+            }}
+            className="bg-destructive text-destructive-foreground absolute -right-2 -top-2 rounded-full p-1"
+          >
+            <IconX size={16} />
+          </button>
+        </div>
+        <Lightbox
+          photos={photos}
+          initialIndex={0}
+          open={lightboxOpen}
+          onOpenChange={setLightboxOpen}
+        />
+      </div>
+    )
+  }
+
   return (
-    <>
-      <PhotoCarouselPreview
-        photos={photos}
-        onOpenLightbox={handleOpenLightbox}
-        onRemove={onRemove}
-        className={className}
-      />
+    <div className={cn("space-y-4", className)}>
+      <Carousel
+        setApi={setApi}
+        className="w-full"
+        opts={{
+          loop: true,
+        }}
+      >
+        <CarouselContent>
+          {normalizedPhotos.map((photo, index) => (
+            <CarouselItem key={`slide-${index}`}>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => handleOpenLightbox(index)}
+                  className="focus:ring-ring relative aspect-video w-full overflow-hidden rounded-lg border ring-offset-background transition-all hover:ring-2 focus:outline-none focus:ring-2"
+                >
+                  <img
+                    src={photo}
+                    alt={`Foto ${index + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onRemove(index)
+                  }}
+                  className="bg-destructive text-destructive-foreground absolute -right-2 -top-2 rounded-full p-1"
+                >
+                  <IconX size={16} />
+                </button>
+              </div>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious className="left-2" />
+        <CarouselNext className="right-2" />
+      </Carousel>
+
+      <div className="flex justify-center gap-2">
+        {normalizedPhotos.map((_, index) => (
+          <button
+            key={`indicator-${index}`}
+            type="button"
+            onClick={() => api?.scrollTo(index)}
+            className={cn(
+              "h-2 w-2 rounded-full transition-all",
+              "bg-border hover:bg-muted-foreground/50",
+              index === lightboxIndex && "bg-primary"
+            )}
+          />
+        ))}
+      </div>
+
       <Lightbox
         photos={photos}
         initialIndex={lightboxIndex}
         open={lightboxOpen}
         onOpenChange={setLightboxOpen}
       />
-    </>
+    </div>
   )
 }

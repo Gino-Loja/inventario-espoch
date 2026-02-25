@@ -54,16 +54,16 @@ const data = {
       url: "/category",
       icon: <IconCategory />,
     },
-    {
-      title: "Reportes",
-      url: "/dashboard/reportes",
-      icon: <IconChartBar />,
-      items: [
-        { title: "Entradas", url: "/dashboard/reportes/entradas" },
-        { title: "Salidas", url: "/dashboard/reportes/salidas" },
-        { title: "Inventario actual", url: "/dashboard/reportes/inventario" },
-      ],
-    },
+    // {
+    //   title: "Reportes",
+    //   url: "/dashboard/reportes",
+    //   icon: <IconChartBar />,
+    //   items: [
+    //     { title: "Entradas", url: "/dashboard/reportes/entradas" },
+    //     { title: "Salidas", url: "/dashboard/reportes/salidas" },
+    //     { title: "Inventario actual", url: "/dashboard/reportes/inventario" },
+    //   ],
+    // },
     {
       title: "Usuarios",
       url: "/user",
@@ -74,11 +74,11 @@ const data = {
       url: "/logs",
       icon: <IconFileText />,
     },
-    {
-      title: "Configuracion",
-      url: "/dashboard/configuracion",
-      icon: <IconSettings />,
-    },
+    // {
+    //   title: "Configuracion",
+    //   url: "/dashboard/configuracion",
+    //   icon: <IconSettings />,
+    // },
   ],
 };
 
