@@ -7,6 +7,7 @@ import { eq, ilike, or, and, count, desc, inArray } from 'drizzle-orm'
 import { requireAuth, requirePermission } from './auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
 import { Result, Ok, Err } from '@/lib/result'
+import { logItemCreate, logItemUpdate, logItemDelete, logItemMove } from '@/audit/audit.helpers'
 import type { ItemDTO, ItemCreateInput, ItemUpdateInput, PaginationParams, PaginatedResult, ItemListFilters, DashboardStatsDTO } from './types'
 
 function canViewPrice(viewer: { role: string | null }): boolean {
@@ -245,6 +246,14 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
       })
       .returning()
 
+    await logItemCreate(newItem.id, {
+      code: newItem.code,
+      name: newItem.name,
+      status: newItem.status,
+      quantity: newItem.quantity,
+      locationId: newItem.locationId,
+    })
+
     return Ok(toItemDTO(newItem, currentUser.user))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof DuplicateError) {
@@ -281,6 +290,8 @@ export async function updateItem(id: number, input: ItemUpdateInput): Promise<Re
       .where(eq(item.id, id))
       .returning()
 
+    await logItemUpdate(id, existingItem as Record<string, unknown>, updatedItem as Record<string, unknown>)
+
     if (!updatedItem) {
       throw new NotFoundError('Item', id)
     }
@@ -308,6 +319,8 @@ export async function deleteItem(id: number): Promise<Result<boolean>> {
       throw new NotFoundError('Item', id)
     }
 
+    await logItemDelete(id, deletedItem as Record<string, unknown>)
+
     return Ok(true)
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
@@ -329,13 +342,21 @@ export async function moveItemsToLocation(
     }
 
     const existingItemsResult = await db
-      .select({ id: item.id })
+      .select({ id: item.id, locationId: item.locationId })
       .from(item)
       .where(inArray(item.id, itemIds))
 
     const existingIds = new Set(existingItemsResult.map((i) => i.id))
     const notFoundIds = itemIds.filter((id) => !existingIds.has(id))
 
+    const sourceLocationIds = [...new Set(existingItemsResult.map((i) => i.locationId).filter(Boolean))]
+    let sourceLocationName = null
+    if (sourceLocationIds.length > 0) {
+      const sourceLocations = await db.select({ id: location.id, name: location.name }).from(location).where(inArray(location.id, sourceLocationIds as number[]))
+      sourceLocationName = sourceLocations.map(l => l.name).join(', ')
+    }
+
+    let targetLocationName = "Sin ubicación"
     if (targetLocationId !== null) {
       const [targetLocation] = await db
         .select()
@@ -346,6 +367,7 @@ export async function moveItemsToLocation(
       if (!targetLocation) {
         throw new NotFoundError('Ubicacion', targetLocationId)
       }
+      targetLocationName = targetLocation.name
     }
 
     if (existingIds.size > 0) {
@@ -356,6 +378,10 @@ export async function moveItemsToLocation(
           updatedAt: new Date(),
         })
         .where(inArray(item.id, Array.from(existingIds)))
+    }
+
+    for (const itemId of existingIds) {
+      await logItemMove(itemId, sourceLocationName || "Sin ubicación", targetLocationName)
     }
 
     return Ok({

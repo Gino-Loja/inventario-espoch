@@ -37,7 +37,7 @@ export default async function WorkspaceLayout({
             </main>
           </SidebarInset>
         </SidebarProvider>
-        <Toaster position="top-right" richColors />
+        <Toaster position="top-right" />
       </TooltipProvider>
     </SessionProvider>
   )

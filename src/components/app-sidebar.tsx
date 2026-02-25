@@ -22,6 +22,7 @@ import {
   IconSettings,
   IconHome,
   IconMapPin,
+  IconFileText,
 } from "@tabler/icons-react";
 import Link from "next/link";
 
@@ -67,6 +68,11 @@ const data = {
       title: "Usuarios",
       url: "/user",
       icon: <IconUsers />,
+    },
+    {
+      title: "Logs",
+      url: "/logs",
+      icon: <IconFileText />,
     },
     {
       title: "Configuracion",
