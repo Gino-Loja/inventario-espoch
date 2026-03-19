@@ -103,12 +103,6 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-sm">Precio</dt>
-                <dd className="font-medium">
-                  {item.price ? `$${parseFloat(item.price).toFixed(2)}` : "-"}
-                </dd>
-              </div>
-              <div>
                 <dt className="text-muted-foreground text-sm">Acta</dt>
                 <dd>
                   <DocumentViewer documentKey={item.acta} label="Acta" />

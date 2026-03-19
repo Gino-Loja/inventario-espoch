@@ -44,7 +44,6 @@ const itemSchema = z.object({
   area: z.string().optional(),
   responsible: z.string().optional(),
   acquisitionDate: z.string().min(1, "La fecha de adquisicion es requerida"),
-  price: z.string().optional(),
   acta: z.string().optional(),
 })
 
@@ -79,7 +78,6 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
     acquisitionDate: initialData?.acquisitionDate
       ? new Date(initialData.acquisitionDate).toISOString().split("T")[0]
       : new Date().toISOString().split("T")[0],
-    price: initialData?.price ?? "",
     acta: initialData?.acta ?? "",
   }))
   const [photos, setPhotos] = React.useState<string[]>(initialData?.photos ?? [])
@@ -442,19 +440,6 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="price">Precio</Label>
-              <Input
-                id="price"
-                name="price"
-                type="number"
-                step="0.01"
-                value={formData.price}
-                onChange={handleInputChange}
-                disabled={isLoading}
-              />
-            </div>
-
             <div className="space-y-2">
               <Label>Acta (PDF)</Label>
               {actaKey ? (

@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { headers } from "next/headers"
 import { auth } from "@/lib/auth"
 import {
   listUsers,
@@ -65,7 +66,9 @@ export async function updateUserAction(
 export async function deleteUserAction(
   userId: string
 ): Promise<ActionResult<boolean>> {
-  const session = await auth.api.getSession()
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
 
   if (!session) {
     return {
@@ -94,6 +97,24 @@ export async function banUserAction(
   userId: string,
   banReason?: string
 ): Promise<ActionResult<UserDTO>> {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
+
+  if (!session) {
+    return {
+      ok: false,
+      error: { message: "Debes iniciar sesion para banear usuarios" }
+    }
+  }
+
+  if (session.user.id === userId) {
+    return {
+      ok: false,
+      error: { message: "No puedes banear tu propia cuenta" }
+    }
+  }
+
   const result = await banUser(userId, banReason)
 
   if (result.ok) {

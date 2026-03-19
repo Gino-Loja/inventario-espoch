@@ -3,20 +3,15 @@ import { db } from '@/db/db'
 import { item } from '@/db/schemas/item-schema'
 import { location } from '@/db/schemas/location-schema'
 import { category } from '@/db/schemas/category-schema'
-import { eq, ilike, or, and, count, desc, inArray } from 'drizzle-orm'
+import { eq, ilike, or, and, count, desc, inArray, sql } from 'drizzle-orm'
 import { requireAuth, requirePermission } from './auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
 import { Result, Ok, Err } from '@/lib/result'
 import { logItemCreate, logItemUpdate, logItemDelete, logItemMove } from '@/audit/audit.helpers'
-import type { ItemDTO, ItemCreateInput, ItemUpdateInput, PaginationParams, PaginatedResult, ItemListFilters, DashboardStatsDTO } from './types'
-
-function canViewPrice(viewer: { role: string | null }): boolean {
-  return viewer.role === 'admin'
-}
+import type { ItemDTO, ItemCreateInput, ItemUpdateInput, PaginationParams, PaginatedResult, ItemListFilters, DashboardStatsDTO, ItemStatus, InventoryByLocationRow, DataQualityCounts, DataGapItemRow } from './types'
 
 function toItemDTO(
-  row: typeof item.$inferSelect, 
-  viewer: { role: string | null }, 
+  row: typeof item.$inferSelect,
   locationName?: string | null,
   categoryName?: string | null
 ): ItemDTO {
@@ -37,7 +32,6 @@ function toItemDTO(
     model: row.model,
     serialNumber: row.serialNumber,
     acquisitionDate: row.acquisitionDate,
-    price: canViewPrice(viewer) ? row.price : null,
     acta: row.acta,
     photos: row.photos,
     locationName: locationName ?? null,
@@ -120,10 +114,10 @@ export async function listItems(
       db.select({ count: count() }).from(item).where(whereClause),
     ])
 
-    const currentUser = await requireAuth()
+    await requireAuth()
 
     return Ok({
-      items: rows.map((row) => toItemDTO(row.item, currentUser.user, row.location?.name, row.category?.name)),
+      items: rows.map((row) => toItemDTO(row.item, row.location?.name, row.category?.name)),
       total: total,
       page,
       pageSize,
@@ -137,9 +131,279 @@ export async function listItems(
   }
 }
 
+export type ItemExportRow = {
+  code: string
+  name: string
+  status: ItemStatus
+  acquisitionDate: Date
+  oldCode: string | null
+  serialNumber: string | null
+  model: string | null
+  brand: string | null
+  assetType: string | null
+  locationCode: string | null
+  detailLocation: string | null
+  building: string | null
+  floor: string | null
+  area: string | null
+  responsible: string | null
+  quantity: number
+  insurancePolicy: string | null
+}
+
+export type ItemReportRow = {
+  code: string
+  name: string
+  status: ItemStatus
+  quantity: number
+  locationName: string | null
+  categoryName: string | null
+  responsible: string | null
+  acquisitionDate: Date
+}
+
+export async function listItemsForExport(
+  filters?: ItemListFilters
+): Promise<Result<ItemExportRow[]>> {
+  try {
+    await requireAuth()
+
+    const conditions = []
+
+    if (filters?.search && filters.search.trim().length > 0) {
+      const searchTerm = `%${filters.search.trim()}%`
+      conditions.push(
+        or(
+          ilike(item.name, searchTerm),
+          ilike(item.code, searchTerm),
+          ilike(item.brand, searchTerm),
+          ilike(item.model, searchTerm),
+          ilike(item.serialNumber, searchTerm)
+        )
+      )
+    }
+
+    if (filters?.status) {
+      conditions.push(eq(item.status, filters.status))
+    }
+
+    if (filters?.locationId) {
+      conditions.push(eq(item.locationId, filters.locationId))
+    }
+
+    if (filters?.categoryId) {
+      conditions.push(eq(item.categoryId, filters.categoryId))
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const rows = await db
+      .select({
+        item: item,
+        location: location,
+      })
+      .from(item)
+      .leftJoin(location, eq(item.locationId, location.id))
+      .where(whereClause)
+      .orderBy(desc(item.createdAt))
+
+    return Ok(
+      rows.map((row) => ({
+        code: row.item.code,
+        name: row.item.name,
+        status: row.item.status,
+        acquisitionDate: row.item.acquisitionDate,
+        oldCode: row.item.oldCode ?? null,
+        serialNumber: row.item.serialNumber ?? null,
+        model: row.item.model ?? null,
+        brand: row.item.brand ?? null,
+        assetType: row.item.assetType ?? null,
+        locationCode: row.location?.code ?? null,
+        detailLocation: row.item.detailLocation ?? null,
+        building: row.item.building ?? null,
+        floor: row.item.floor ?? null,
+        area: row.item.area ?? null,
+        responsible: row.item.responsible ?? null,
+        quantity: row.item.quantity ?? 1,
+        insurancePolicy: row.item.insurancePolicy ?? null,
+      }))
+    )
+  } catch (error) {
+    if (error instanceof ValidationError || error instanceof DuplicateError) {
+      return Err(error)
+    }
+    return Err(new DatabaseError('Error al exportar los items', error))
+  }
+}
+
+export async function listItemsForReport(
+  filters?: ItemListFilters
+): Promise<Result<ItemReportRow[]>> {
+  try {
+    await requireAuth()
+
+    const conditions = []
+
+    if (filters?.search && filters.search.trim().length > 0) {
+      const searchTerm = `%${filters.search.trim()}%`
+      conditions.push(
+        or(
+          ilike(item.name, searchTerm),
+          ilike(item.code, searchTerm),
+          ilike(item.brand, searchTerm),
+          ilike(item.model, searchTerm),
+          ilike(item.serialNumber, searchTerm)
+        )
+      )
+    }
+
+    if (filters?.status) {
+      conditions.push(eq(item.status, filters.status))
+    }
+
+    if (filters?.locationId) {
+      conditions.push(eq(item.locationId, filters.locationId))
+    }
+
+    if (filters?.categoryId) {
+      conditions.push(eq(item.categoryId, filters.categoryId))
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const rows = await db
+      .select({
+        item: item,
+        location: location,
+        category: category,
+      })
+      .from(item)
+      .leftJoin(location, eq(item.locationId, location.id))
+      .leftJoin(category, eq(item.categoryId, category.id))
+      .where(whereClause)
+      .orderBy(desc(item.createdAt))
+
+    return Ok(
+      rows.map((row) => ({
+        code: row.item.code,
+        name: row.item.name,
+        status: row.item.status,
+        quantity: row.item.quantity ?? 1,
+        locationName: row.location?.name ?? null,
+        categoryName: row.category?.name ?? null,
+        responsible: row.item.responsible ?? null,
+        acquisitionDate: row.item.acquisitionDate,
+      }))
+    )
+  } catch (error) {
+    if (error instanceof ValidationError || error instanceof DuplicateError) {
+      return Err(error)
+    }
+    return Err(new DatabaseError('Error al obtener el reporte de items', error))
+  }
+}
+
+export async function getInventoryByLocationReport(): Promise<Result<InventoryByLocationRow[]>> {
+  try {
+    await requireAuth()
+
+    const rows = await db
+      .select({
+        locationId: item.locationId,
+        locationName: location.name,
+        total: count(),
+        bueno: sql<number>`sum(case when ${item.status} = 'Bueno' then 1 else 0 end)`,
+        regular: sql<number>`sum(case when ${item.status} = 'Regular' then 1 else 0 end)`,
+        malo: sql<number>`sum(case when ${item.status} = 'Malo' then 1 else 0 end)`,
+      })
+      .from(item)
+      .leftJoin(location, eq(item.locationId, location.id))
+      .groupBy(item.locationId, location.name)
+      .orderBy(desc(count()))
+
+    return Ok(
+      rows.map((row) => ({
+        locationId: row.locationId ?? null,
+        locationName: row.locationName ?? null,
+        total: Number(row.total ?? 0),
+        bueno: Number(row.bueno ?? 0),
+        regular: Number(row.regular ?? 0),
+        malo: Number(row.malo ?? 0),
+      }))
+    )
+  } catch (error) {
+    return Err(new DatabaseError('Error al obtener el reporte por ubicación', error))
+  }
+}
+
+export async function getDataQualityCounts(): Promise<Result<DataQualityCounts>> {
+  try {
+    await requireAuth()
+
+    const [row] = await db
+      .select({
+        total: count(),
+        missingLocation: sql<number>`sum(case when ${item.locationId} is null then 1 else 0 end)`,
+        missingCategory: sql<number>`sum(case when ${item.categoryId} is null then 1 else 0 end)`,
+        missingResponsible: sql<number>`sum(case when ${item.responsible} is null or ${item.responsible} = '' then 1 else 0 end)`,
+      })
+      .from(item)
+
+    return Ok({
+      total: Number(row?.total ?? 0),
+      missingLocation: Number(row?.missingLocation ?? 0),
+      missingCategory: Number(row?.missingCategory ?? 0),
+      missingResponsible: Number(row?.missingResponsible ?? 0),
+    })
+  } catch (error) {
+    return Err(new DatabaseError('Error al obtener métricas de calidad de datos', error))
+  }
+}
+
+export async function listItemsWithDataGaps(limit: number = 50): Promise<Result<DataGapItemRow[]>> {
+  try {
+    await requireAuth()
+
+    const rows = await db
+      .select({
+        id: item.id,
+        code: item.code,
+        name: item.name,
+        locationName: location.name,
+        categoryName: category.name,
+        responsible: item.responsible,
+      })
+      .from(item)
+      .leftJoin(location, eq(item.locationId, location.id))
+      .leftJoin(category, eq(item.categoryId, category.id))
+      .where(
+        or(
+          sql`${item.locationId} is null`,
+          sql`${item.categoryId} is null`,
+          sql`${item.responsible} is null or ${item.responsible} = ''`
+        )
+      )
+      .orderBy(desc(item.createdAt))
+      .limit(limit)
+
+    return Ok(
+      rows.map((row) => ({
+        id: row.id,
+        code: row.code,
+        name: row.name,
+        locationName: row.locationName ?? null,
+        categoryName: row.categoryName ?? null,
+        responsible: row.responsible ?? null,
+      }))
+    )
+  } catch (error) {
+    return Err(new DatabaseError('Error al obtener items con datos incompletos', error))
+  }
+}
+
 export async function getItemById(id: number): Promise<Result<ItemDTO>> {
   try {
-    const currentUser = await requireAuth()
+    await requireAuth()
 
     if (!id || id <= 0) {
       throw new ValidationError('ID de item invalido', { id })
@@ -161,7 +425,7 @@ export async function getItemById(id: number): Promise<Result<ItemDTO>> {
       throw new NotFoundError('Item', id)
     }
 
-    return Ok(toItemDTO(row.item, currentUser.user, row.location?.name, row.category?.name))
+    return Ok(toItemDTO(row.item, row.location?.name, row.category?.name))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
       return Err(error)
@@ -172,7 +436,7 @@ export async function getItemById(id: number): Promise<Result<ItemDTO>> {
 
 export async function getItemByCode(code: string): Promise<Result<ItemDTO>> {
   try {
-    const currentUser = await requireAuth()
+    await requireAuth()
 
     if (!code || code.trim().length === 0) {
       throw new ValidationError('Codigo de item invalido', { code })
@@ -194,7 +458,7 @@ export async function getItemByCode(code: string): Promise<Result<ItemDTO>> {
       throw new NotFoundError('Item con codigo', code)
     }
 
-    return Ok(toItemDTO(row.item, currentUser.user, row.location?.name, row.category?.name))
+    return Ok(toItemDTO(row.item, row.location?.name, row.category?.name))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
       return Err(error)
@@ -205,7 +469,7 @@ export async function getItemByCode(code: string): Promise<Result<ItemDTO>> {
 
 export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO>> {
   try {
-    const currentUser = await requirePermission('item', ['create'])
+    await requirePermission('item', ['create'])
 
     validateItemInput(input)
 
@@ -239,7 +503,6 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
         status: input.status,
         quantity: input.quantity ?? 1,
         acquisitionDate: input.acquisitionDate,
-        price: input.price ?? null,
         insurancePolicy: input.insurancePolicy ?? null,
         photos: input.photos ?? null,
         acta: input.acta ?? null,
@@ -254,7 +517,7 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
       locationId: newItem.locationId,
     })
 
-    return Ok(toItemDTO(newItem, currentUser.user))
+    return Ok(toItemDTO(newItem))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof DuplicateError) {
       return Err(error)
@@ -265,7 +528,7 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
 
 export async function updateItem(id: number, input: ItemUpdateInput): Promise<Result<ItemDTO>> {
   try {
-    const currentUser = await requirePermission('item', ['update'])
+    await requirePermission('item', ['update'])
 
     if (!id || id <= 0) {
       throw new ValidationError('ID de item invalido', { id })
@@ -296,7 +559,7 @@ export async function updateItem(id: number, input: ItemUpdateInput): Promise<Re
       throw new NotFoundError('Item', id)
     }
 
-    return Ok(toItemDTO(updatedItem, currentUser.user))
+    return Ok(toItemDTO(updatedItem))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof DuplicateError) {
       return Err(error)
@@ -397,8 +660,6 @@ export async function moveItemsToLocation(
 }
 
 export async function getDashboardStats(): Promise<DashboardStatsDTO> {
-  const currentUser = await requireAuth()
-
   const [totalResult] = await db
     .select({ total: count() })
     .from(item)
@@ -411,15 +672,8 @@ export async function getDashboardStats(): Promise<DashboardStatsDTO> {
     .from(item)
     .groupBy(item.status)
 
-  let totalValue = 0
-  if (canViewPrice(currentUser.user)) {
-    const priceResults = await db.select({ price: item.price, quantity: item.quantity }).from(item)
-    totalValue = priceResults.reduce((acc, row) => acc + (parseFloat(row.price ?? '0') || 0) * (row.quantity || 1), 0)
-  }
-
   return {
     totalItems: totalResult.total ?? 0,
-    totalValue,
     itemsByStatus: {
       bueno: statusResults.find((r) => r.status === 'Bueno')?.count ?? 0,
       regular: statusResults.find((r) => r.status === 'Regular')?.count ?? 0,

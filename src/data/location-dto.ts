@@ -5,6 +5,7 @@ import { eq, ilike, or, count, sql } from 'drizzle-orm'
 import { requireAuth } from './auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
 import { Result, Ok, Err } from '@/lib/result'
+import { logLocationCreate, logLocationUpdate, logLocationDelete } from '@/audit/audit.helpers'
 import type { LocationDTO, LocationCreateInput, LocationUpdateInput, PaginationParams, PaginatedResult, LocationListFilters } from './types'
 
 function toLocationDTO(row: typeof location.$inferSelect): LocationDTO {
@@ -117,6 +118,12 @@ export async function createLocation(input: LocationCreateInput): Promise<Result
 
     const [row] = await db.insert(location).values(input).returning()
 
+    await logLocationCreate(row.id, {
+      name: row.name,
+      code: row.code,
+      description: row.description,
+    })
+
     return Ok(toLocationDTO(row))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof DuplicateError) {
@@ -150,6 +157,12 @@ export async function updateLocation(id: number, input: LocationUpdateInput): Pr
       }
     }
 
+    const [existing] = await db.select().from(location).where(eq(location.id, id)).limit(1)
+
+    if (!existing) {
+      throw new NotFoundError('Ubicacion', id)
+    }
+
     const [row] = await db
       .update(location)
       .set({ ...input, updatedAt: new Date() })
@@ -159,6 +172,8 @@ export async function updateLocation(id: number, input: LocationUpdateInput): Pr
     if (!row) {
       throw new NotFoundError('Ubicacion', id)
     }
+
+    await logLocationUpdate(id, existing as Record<string, unknown>, row as Record<string, unknown>)
 
     return Ok(toLocationDTO(row))
   } catch (error) {
@@ -182,6 +197,8 @@ export async function deleteLocation(id: number): Promise<Result<boolean>> {
     if (!row) {
       throw new NotFoundError('Ubicacion', id)
     }
+
+    await logLocationDelete(id, row as Record<string, unknown>)
 
     return Ok(true)
   } catch (error) {

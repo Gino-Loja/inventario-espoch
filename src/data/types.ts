@@ -17,7 +17,6 @@ export type ItemDTO = {
   model: string | null
   serialNumber: string | null
   acquisitionDate: Date
-  price: string | null
   acta: string | null
   photos: string[] | null
   locationName?: string | null
@@ -42,7 +41,6 @@ export type ItemCreateInput = {
   status: ItemStatus
   quantity?: number
   acquisitionDate: Date
-  price?: string | null
   insurancePolicy?: string | null
   photos?: string[] | null
   acta?: string | null
@@ -71,7 +69,6 @@ export type UserDTO = {
 
 export type DashboardStatsDTO = {
   totalItems: number
-  totalValue: number
   itemsByStatus: {
     bueno: number
     regular: number
@@ -158,4 +155,29 @@ export type CategoryUpdateInput = Partial<CategoryCreateInput>
 
 export type CategoryListFilters = {
   search?: string
+}
+
+export type InventoryByLocationRow = {
+  locationId: number | null
+  locationName: string | null
+  total: number
+  bueno: number
+  regular: number
+  malo: number
+}
+
+export type DataQualityCounts = {
+  total: number
+  missingLocation: number
+  missingCategory: number
+  missingResponsible: number
+}
+
+export type DataGapItemRow = {
+  id: number
+  code: string
+  name: string
+  locationName: string | null
+  categoryName: string | null
+  responsible: string | null
 }

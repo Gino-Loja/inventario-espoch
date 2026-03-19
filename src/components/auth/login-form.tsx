@@ -75,6 +75,15 @@ export function LoginForm() {
       });
 
       if (error) {
+        void fetch("/api/audit/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: "LOGIN",
+            success: false,
+            errorMessage: error.message ?? error.code,
+          }),
+        });
         switch (error.code) {
           case "INVALID_EMAIL_OR_PASSWORD":
             toast.error("Correo o contrasena incorrectos");
@@ -89,11 +98,25 @@ export function LoginForm() {
       }
 
       if (data) {
+        void fetch("/api/audit/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ event: "LOGIN", success: true }),
+        });
         toast.success("Sesion iniciada correctamente");
         router.push("/dashboard");
         router.refresh();
       }
     } catch {
+      void fetch("/api/audit/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "LOGIN",
+          success: false,
+          errorMessage: "Ocurrio un error inesperado",
+        }),
+      });
       toast.error("Ocurrio un error inesperado");
     } finally {
       setIsLoading(false);

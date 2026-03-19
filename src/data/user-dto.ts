@@ -3,8 +3,10 @@ import { db } from '@/db/db'
 import { user } from '@/db/schemas/auth-schema'
 import { eq, ilike, or, count } from 'drizzle-orm'
 import { requireAuth, requireAdmin } from './auth'
+import { auth } from '@/lib/auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
 import { Result, Ok, Err } from '@/lib/result'
+import { logAction } from '@/audit/audit.helpers'
 import type { Role } from '@/lib/access-control'
 import type { UserDTO, PaginationParams, PaginatedResult, UserListFilters, UserCreateInput, UserUpdateInput } from './types'
 
@@ -41,8 +43,17 @@ function validateUserInput(input: UserCreateInput): void {
   }
 }
 
-function generateId(): string {
-  return crypto.randomUUID()
+function toUserAuditData(row: typeof user.$inferSelect) {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role ?? null,
+    banned: row.banned ?? false,
+    banReason: row.banReason ?? null,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  }
 }
 
 export async function listUsers(
@@ -133,23 +144,32 @@ export async function createUser(input: UserCreateInput): Promise<Result<UserDTO
       throw new DuplicateError('usuario', 'email', input.email)
     }
 
-    const userId = generateId()
     const defaultRole: Role = 'standard'
     const userRole: Role = (input.role as Role) ?? defaultRole
 
-    const [newUser] = await db
-      .insert(user)
-      .values({
-        id: userId,
+    const created = await auth.api.createUser({
+      body: {
         name: input.name,
         email: input.email,
+        password: input.password,
         role: userRole,
-      })
-      .returning()
+      },
+    })
+
+    const [newUser] = await db
+      .select()
+      .from(user)
+      .where(eq(user.id, created.user.id))
+      .limit(1)
 
     if (!newUser) {
       throw new DatabaseError('Error al crear el usuario')
     }
+
+    await logAction("CREATE", "user", {
+      newData: toUserAuditData(newUser),
+      description: `Se creó un usuario: ${newUser.email}`,
+    })
 
     return Ok(toUserDTO(newUser))
   } catch (error) {
@@ -197,6 +217,12 @@ export async function updateUser(userId: string, input: UserUpdateInput): Promis
       }
     }
 
+    const [existingUser] = await db.select().from(user).where(eq(user.id, userId)).limit(1)
+
+    if (!existingUser) {
+      throw new NotFoundError('Usuario', userId)
+    }
+
     const updateData: Record<string, unknown> = {}
     if (input.name !== undefined) updateData.name = input.name
     if (input.email !== undefined) updateData.email = input.email
@@ -226,6 +252,12 @@ export async function updateUser(userId: string, input: UserUpdateInput): Promis
       throw new NotFoundError('Usuario', userId)
     }
 
+    await logAction("UPDATE", "user", {
+      oldData: toUserAuditData(existingUser),
+      newData: toUserAuditData(updatedUser),
+      description: `Se actualizó el usuario: ${updatedUser.email}`,
+    })
+
     return Ok(toUserDTO(updatedUser))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof DuplicateError) {
@@ -252,6 +284,11 @@ export async function deleteUser(userId: string): Promise<Result<boolean>> {
       throw new NotFoundError('Usuario', userId)
     }
 
+    await logAction("DELETE", "user", {
+      oldData: toUserAuditData(deletedUser),
+      description: `Se eliminó el usuario: ${deletedUser.email}`,
+    })
+
     return Ok(true)
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
@@ -269,6 +306,12 @@ export async function banUser(userId: string, banReason?: string): Promise<Resul
       throw new ValidationError('ID de usuario invalido', { userId })
     }
 
+    const [existingUser] = await db.select().from(user).where(eq(user.id, userId)).limit(1)
+
+    if (!existingUser) {
+      throw new NotFoundError('Usuario', userId)
+    }
+
     const [updatedUser] = await db
       .update(user)
       .set({
@@ -282,6 +325,12 @@ export async function banUser(userId: string, banReason?: string): Promise<Resul
     if (!updatedUser) {
       throw new NotFoundError('Usuario', userId)
     }
+
+    await logAction("UPDATE", "user", {
+      oldData: toUserAuditData(existingUser),
+      newData: toUserAuditData(updatedUser),
+      description: `Se baneó el usuario: ${updatedUser.email}`,
+    })
 
     return Ok(toUserDTO(updatedUser))
   } catch (error) {
@@ -300,6 +349,12 @@ export async function unbanUser(userId: string): Promise<Result<UserDTO>> {
       throw new ValidationError('ID de usuario invalido', { userId })
     }
 
+    const [existingUser] = await db.select().from(user).where(eq(user.id, userId)).limit(1)
+
+    if (!existingUser) {
+      throw new NotFoundError('Usuario', userId)
+    }
+
     const [updatedUser] = await db
       .update(user)
       .set({
@@ -313,6 +368,12 @@ export async function unbanUser(userId: string): Promise<Result<UserDTO>> {
     if (!updatedUser) {
       throw new NotFoundError('Usuario', userId)
     }
+
+    await logAction("UPDATE", "user", {
+      oldData: toUserAuditData(existingUser),
+      newData: toUserAuditData(updatedUser),
+      description: `Se desbaneó el usuario: ${updatedUser.email}`,
+    })
 
     return Ok(toUserDTO(updatedUser))
   } catch (error) {

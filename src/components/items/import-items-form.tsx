@@ -229,7 +229,7 @@ export function ImportItemsForm() {
           <h3 className="text-sm font-medium">Campos del CSV:</h3>
           <div className="text-muted-foreground grid gap-1 text-xs">
             <p><span className="font-medium text-foreground">Obligatorios:</span> code, name, status (Bueno/Regular/Malo), acquisitionDate (YYYY-MM-DD)</p>
-            <p><span className="font-medium text-foreground">Opcionales:</span> oldCode, serialNumber, model, brand, assetType, locationCode, detailLocation, building, floor, area, responsible, quantity, price, insurancePolicy</p>
+            <p><span className="font-medium text-foreground">Opcionales:</span> oldCode, serialNumber, model, brand, assetType, locationCode, detailLocation, building, floor, area, responsible, quantity, insurancePolicy</p>
           </div>
         </div>
       </CardContent>

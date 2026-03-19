@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { exportItemsCSV } from "@/actions/item-actions"
 import {
   Card,
   CardContent,
@@ -36,6 +37,8 @@ import {
   IconTrash,
   IconEye,
   IconUpload,
+  IconDownload,
+  IconLoader2,
 } from "@tabler/icons-react"
 import { Pagination } from "@/components/ui/pagination"
 import type { ItemDTO, PaginatedResult, ItemStatus, LocationDTO, CategoryDTO } from "@/data/types"
@@ -68,6 +71,7 @@ export function ItemList({ data, locations, categories, onDelete }: ItemListProp
   const searchParams = useSearchParams()
   const [deletingId, setDeletingId] = React.useState<number | null>(null)
   const [error, setError] = React.useState<string | null>(null)
+  const [isExporting, setIsExporting] = React.useState(false)
   const [searchValue, setSearchValue] = React.useState(searchParams.get("search") ?? "")
   const [statusFilter, setStatusFilter] = React.useState(searchParams.get("status") ?? "all")
   const [locationFilter, setLocationFilter] = React.useState(searchParams.get("locationId") ?? "all")
@@ -154,6 +158,39 @@ export function ItemList({ data, locations, categories, onDelete }: ItemListProp
     setCategoryFilter(value)
   }
 
+  const handleExport = async () => {
+    setIsExporting(true)
+    setError(null)
+
+    try {
+      const response = await exportItemsCSV({
+        search: searchValue.trim() ? searchValue.trim() : undefined,
+        status: statusFilter !== "all" ? (statusFilter as ItemStatus) : undefined,
+        locationId: locationFilter !== "all" ? Number(locationFilter) : undefined,
+        categoryId: categoryFilter !== "all" ? Number(categoryFilter) : undefined,
+      })
+
+      if (!response.ok) {
+        setError(response.error.message)
+        return
+      }
+
+      const blob = new Blob([response.data.csv], { type: "text/csv;charset=utf-8;" })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = response.data.filename
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      URL.revokeObjectURL(url)
+    } catch {
+      setError("Error al exportar los items")
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between">
@@ -165,6 +202,18 @@ export function ItemList({ data, locations, categories, onDelete }: ItemListProp
           </CardDescription>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={isExporting || data.total === 0}
+          >
+            {isExporting ? (
+              <IconLoader2 size={16} className="animate-spin" />
+            ) : (
+              <IconDownload size={16} />
+            )}
+            Exportar
+          </Button>
           <Button variant="outline" asChild>
             <Link href="/items/import">
               <IconUpload size={16} />

@@ -1,26 +1,6 @@
-import { headers } from "next/headers";
-import { createAuditLog, type AuditInput } from "./audit.service";
-
-interface UserInfo {
-  id: string;
-  name: string;
-  email: string;
-}
-
-export async function getCurrentUserInfo(): Promise<UserInfo | null> {
-  try {
-    const { getCurrentUser } = await import("@/data/auth");
-    const user = await getCurrentUser();
-    if (!user) return null;
-    return {
-      id: user.user.id,
-      name: user.user.name,
-      email: user.user.email,
-    };
-  } catch {
-    return null;
-  }
-}
+import type { AuditInput } from "./audit.service";
+import { auditMediator } from "./mediator";
+import { getCurrentUserInfo } from "./utils/user-context";
 
 export async function logAction(
   action: AuditInput["action"],
@@ -38,9 +18,6 @@ export async function logAction(
   } = {}
 ) {
   try {
-    const headersList = await headers();
-    const user = await getCurrentUserInfo();
-
     const auditInput: AuditInput = {
       action,
       entityType,
@@ -50,14 +27,12 @@ export async function logAction(
       description: options.description,
       success: options.success ?? true,
       errorMessage: options.errorMessage,
-      userId: user?.id,
-      userName: user?.name,
-      userEmail: user?.email,
-      ipAddress: headersList.get("x-forwarded-for") || headersList.get("x-real-ip") || "unknown",
-      userAgent: headersList.get("user-agent") || undefined,
+      userId: options.userId,
+      userName: options.userName,
+      userEmail: options.userEmail,
     };
 
-    await createAuditLog(auditInput);
+    await auditMediator.notify("AUDIT_LOG", auditInput);
   } catch (error) {
     console.error("Failed to log audit action:", error);
   }

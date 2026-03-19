@@ -21,7 +21,6 @@ type FormInput = {
   area?: string
   responsible?: string
   acquisitionDate: string
-  price?: string
   acta?: string
   photos?: string[]
 }
@@ -49,7 +48,6 @@ export function ItemCreateClient({ locations, categories }: ItemCreateClientProp
       area: data.area ?? null,
       responsible: data.responsible ?? null,
       acquisitionDate: new Date(data.acquisitionDate),
-      price: data.price ?? null,
       acta: data.acta ?? null,
       photos: data.photos ?? null,
     })

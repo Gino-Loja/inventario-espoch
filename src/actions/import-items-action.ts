@@ -31,7 +31,6 @@ const OPTIONAL_FIELDS = [
   "area",
   "responsible",
   "quantity",
-  "price",
   "insurancePolicy",
 ]
 
@@ -94,10 +93,6 @@ function validateRow(row: CSVRow, rowNumber: number): { valid: boolean; error?: 
 
   if (row.quantity && isNaN(parseInt(row.quantity))) {
     return { valid: false, error: `Cantidad invalida '${row.quantity}'` }
-  }
-
-  if (row.price && isNaN(parseFloat(row.price))) {
-    return { valid: false, error: `Precio invalido '${row.price}'` }
   }
 
   return { valid: true }
@@ -188,7 +183,6 @@ export async function importItemsFromCSV(csvText: string): Promise<ActionResult<
           status: row.status as ItemStatus,
           quantity: row.quantity ? parseInt(row.quantity) : 1,
           acquisitionDate: new Date(row.acquisitionDate),
-          price: row.price?.trim() || null,
           insurancePolicy: row.insurancePolicy?.trim() || null,
         })
 
@@ -233,7 +227,6 @@ export async function getSampleCSV(): Promise<string> {
     "area",
     "responsible",
     "quantity",
-    "price",
     "insurancePolicy",
   ]
 
@@ -254,7 +247,6 @@ export async function getSampleCSV(): Promise<string> {
     "Administracion",
     "Juan Perez",
     "1",
-    "1500.00",
     "POL-2024-001",
   ]
 

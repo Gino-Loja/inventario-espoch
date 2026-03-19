@@ -3,7 +3,6 @@ import {
   text,
   timestamp,
   bigint,
-  numeric,
   pgEnum,
   index,
   integer,
@@ -40,7 +39,6 @@ export const item = pgTable(
     quantity: integer("quantity").notNull().default(1),
 
     acquisitionDate: timestamp("acquisition_date", { withTimezone: true }).notNull(),
-    price: numeric("price", { precision: 12, scale: 2 }),
     insurancePolicy: text("insurance_policy"),
 
     photos: text("photos").array(),

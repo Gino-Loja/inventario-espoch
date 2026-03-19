@@ -19,12 +19,12 @@ import {
   IconCategory,
   IconChartBar,
   IconUsers,
-  IconSettings,
   IconHome,
   IconMapPin,
   IconFileText,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import Image from "next/image";
 
 const data = {
   navMain: [
@@ -54,16 +54,15 @@ const data = {
       url: "/category",
       icon: <IconCategory />,
     },
-    // {
-    //   title: "Reportes",
-    //   url: "/dashboard/reportes",
-    //   icon: <IconChartBar />,
-    //   items: [
-    //     { title: "Entradas", url: "/dashboard/reportes/entradas" },
-    //     { title: "Salidas", url: "/dashboard/reportes/salidas" },
-    //     { title: "Inventario actual", url: "/dashboard/reportes/inventario" },
-    //   ],
-    // },
+    {
+      title: "Reportes",
+      url: "/reportes/inventario",
+      icon: <IconChartBar />,
+      items: [
+        { title: "Inventario actual", url: "/reportes/inventario" },
+        { title: "Operativo", url: "/reportes/operativo" },
+      ],
+    },
     {
       title: "Usuarios",
       url: "/user",
@@ -90,8 +89,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href="/dashboard">
-                <div className="bg-primary text-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                  <IconBox className="size-4" />
+                <div className="bg-primary text-primary-foreground flex  items-center justify-center rounded-lg">
+                  {/*<IconBox className="size-4" />*/}
+                  <Image
+                    width={"40"}
+                    height={"40"}
+                    className="object-cover rounded-md"
+                    alt="Inventario espoch"
+                    src={"/logoespoch.webp"}
+                  />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-semibold">Espoch</span>

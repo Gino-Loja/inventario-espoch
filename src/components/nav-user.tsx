@@ -34,6 +34,11 @@ export function NavUser() {
   const user = session?.user
 
   const handleLogout = async () => {
+    void fetch("/api/audit/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ event: "LOGOUT" }),
+    })
     await authClient.signOut()
     router.push("/login")
     router.refresh()

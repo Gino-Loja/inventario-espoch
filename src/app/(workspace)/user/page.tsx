@@ -2,6 +2,8 @@ import { listUsers } from "@/data/user-dto"
 import { UserList } from "@/components/users/user-list"
 import { deleteUserAction, banUserAction, unbanUserAction } from "@/actions/user-actions"
 import { isOk } from "@/lib/result"
+import { auth } from "@/lib/auth"
+import { headers } from "next/headers"
 import type { PaginatedResult } from "@/data/types"
 import type { UserDTO } from "@/data/types"
 
@@ -22,6 +24,10 @@ export default async function UserPage({ searchParams }: UserPageProps) {
   const page = params.page ? parseInt(params.page) : 1
   const search = params.search ?? ""
   const role = params.role ?? ""
+
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  })
 
   const result = await listUsers(
     { page, pageSize: DEFAULT_PAGE_SIZE },
@@ -44,6 +50,7 @@ export default async function UserPage({ searchParams }: UserPageProps) {
       onDelete={deleteUserAction}
       onBan={banUserAction}
       onUnban={unbanUserAction}
+      currentUserId={session?.user?.id ?? null}
     />
   )
 }

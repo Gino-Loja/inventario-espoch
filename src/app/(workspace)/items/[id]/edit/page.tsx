@@ -30,7 +30,6 @@ type FormInput = {
   area?: string
   responsible?: string
   acquisitionDate: string
-  price?: string
   acta?: string
   photos?: string[]
 }
@@ -74,7 +73,6 @@ export default async function ItemEditPage({ params }: ItemEditPageProps) {
       area: data.area,
       responsible: data.responsible,
       acquisitionDate: new Date(data.acquisitionDate),
-      price: data.price,
       acta: data.acta,
       photos: data.photos,
     }

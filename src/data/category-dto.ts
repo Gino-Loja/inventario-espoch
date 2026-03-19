@@ -5,6 +5,7 @@ import { eq, ilike, or, count } from 'drizzle-orm'
 import { requireAuth } from './auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
 import { Result, Ok, Err } from '@/lib/result'
+import { logCategoryCreate, logCategoryUpdate, logCategoryDelete } from '@/audit/audit.helpers'
 import type { CategoryDTO, CategoryCreateInput, CategoryUpdateInput, PaginationParams, PaginatedResult, CategoryListFilters } from './types'
 
 function toCategoryDTO(row: typeof category.$inferSelect): CategoryDTO {
@@ -117,6 +118,12 @@ export async function createCategory(input: CategoryCreateInput): Promise<Result
 
     const [row] = await db.insert(category).values(input).returning()
 
+    await logCategoryCreate(row.id, {
+      name: row.name,
+      code: row.code,
+      description: row.description,
+    })
+
     return Ok(toCategoryDTO(row))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof DuplicateError) {
@@ -150,6 +157,12 @@ export async function updateCategory(id: number, input: CategoryUpdateInput): Pr
       }
     }
 
+    const [existing] = await db.select().from(category).where(eq(category.id, id)).limit(1)
+
+    if (!existing) {
+      throw new NotFoundError('Categoria', id)
+    }
+
     const [row] = await db
       .update(category)
       .set({ ...input, updatedAt: new Date() })
@@ -159,6 +172,8 @@ export async function updateCategory(id: number, input: CategoryUpdateInput): Pr
     if (!row) {
       throw new NotFoundError('Categoria', id)
     }
+
+    await logCategoryUpdate(id, existing as Record<string, unknown>, row as Record<string, unknown>)
 
     return Ok(toCategoryDTO(row))
   } catch (error) {
@@ -182,6 +197,8 @@ export async function deleteCategory(id: number): Promise<Result<boolean>> {
     if (!row) {
       throw new NotFoundError('Categoria', id)
     }
+
+    await logCategoryDelete(id, row as Record<string, unknown>)
 
     return Ok(true)
   } catch (error) {
