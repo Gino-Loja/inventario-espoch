@@ -186,7 +186,7 @@ export function OperativoReport({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-lg border p-4">
               <div className="text-sm text-muted-foreground">Sin ubicación</div>
               <div className="mt-1 text-2xl font-semibold">
@@ -194,15 +194,6 @@ export function OperativoReport({
               </div>
               <div className="text-xs text-muted-foreground">
                 {formatPercent(dataQuality.missingLocation, dataQuality.total)} del total
-              </div>
-            </div>
-            <div className="rounded-lg border p-4">
-              <div className="text-sm text-muted-foreground">Sin categoría</div>
-              <div className="mt-1 text-2xl font-semibold">
-                {dataQuality.missingCategory}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                {formatPercent(dataQuality.missingCategory, dataQuality.total)} del total
               </div>
             </div>
             <div className="rounded-lg border p-4">
@@ -238,7 +229,6 @@ export function OperativoReport({
                     <th className="py-2 text-left font-medium">Código</th>
                     <th className="py-2 text-left font-medium">Nombre</th>
                     <th className="py-2 text-left font-medium">Ubicación</th>
-                    <th className="py-2 text-left font-medium">Categoría</th>
                     <th className="py-2 text-left font-medium">Responsable</th>
                   </tr>
                 </thead>
@@ -249,9 +239,6 @@ export function OperativoReport({
                       <td className="py-2">{row.name}</td>
                       <td className="py-2">
                         {renderMissingValue(row.locationName)}
-                      </td>
-                      <td className="py-2">
-                        {renderMissingValue(row.categoryName)}
                       </td>
                       <td className="py-2">
                         {renderMissingValue(row.responsible)}

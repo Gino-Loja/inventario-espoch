@@ -1,12 +1,8 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useRouter } from "next/navigation"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,44 +11,44 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { IconSelector, IconSettings, IconLogout } from "@tabler/icons-react"
-import { authClient } from "@/lib/auth-client"
-import { useSession } from "@/lib/session-context"
+} from "@/components/ui/sidebar";
+import { IconSelector, IconSettings, IconLogout } from "@tabler/icons-react";
+import { authClient } from "@/lib/auth-client";
+import { useSession } from "@/lib/session-context";
 
 export function NavUser() {
-  const { isMobile } = useSidebar()
-  const router = useRouter()
-  const { session } = useSession()
+  const { isMobile } = useSidebar();
+  const router = useRouter();
+  const { session } = useSession();
 
-  const user = session?.user
+  const user = session?.user;
 
   const handleLogout = async () => {
     void fetch("/api/audit/auth", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ event: "LOGOUT" }),
-    })
-    await authClient.signOut()
-    router.push("/login")
-    router.refresh()
-  }
+    });
+    await authClient.signOut();
+    router.push("/login");
+    router.refresh();
+  };
 
   const getInitials = (name?: string) => {
-    if (!name) return "U"
+    if (!name) return "U";
     return name
       .split(" ")
       .map((n) => n[0])
       .join("")
       .toUpperCase()
-      .slice(0, 2)
-  }
+      .slice(0, 2);
+  };
 
   if (!user) {
     return (
@@ -68,7 +64,7 @@ export function NavUser() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
-    )
+    );
   }
 
   return (
@@ -81,8 +77,13 @@ export function NavUser() {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src={user.image ?? undefined} alt={user.name ?? ""} />
-                <AvatarFallback className="rounded-lg">{getInitials(user.name ?? undefined)}</AvatarFallback>
+                <AvatarImage
+                  src={user.image ?? undefined}
+                  alt={user.name ?? ""}
+                />
+                <AvatarFallback className="rounded-lg">
+                  {getInitials(user.name ?? undefined)}
+                </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
@@ -100,8 +101,13 @@ export function NavUser() {
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <Avatar className="h-8 w-8 rounded-lg">
-                  <AvatarImage src={user.image ?? undefined} alt={user.name ?? ""} />
-                  <AvatarFallback className="rounded-lg">{getInitials(user.name ?? undefined)}</AvatarFallback>
+                  <AvatarImage
+                    src={user.image ?? undefined}
+                    alt={user.name ?? ""}
+                  />
+                  <AvatarFallback className="rounded-lg">
+                    {getInitials(user.name ?? undefined)}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
@@ -109,7 +115,7 @@ export function NavUser() {
                 </div>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
+            {/*<DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
                 <a href="/dashboard/configuracion">
@@ -117,7 +123,7 @@ export function NavUser() {
                   Configuracion
                 </a>
               </DropdownMenuItem>
-            </DropdownMenuGroup>
+            </DropdownMenuGroup>*/}
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <IconLogout />
@@ -127,5 +133,5 @@ export function NavUser() {
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }

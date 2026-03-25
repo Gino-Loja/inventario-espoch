@@ -25,19 +25,19 @@ import { IconLoader2, IconUpload } from "@tabler/icons-react"
 import { PhotoCarouselEditable } from "@/components/media/photo-carousel"
 import { DocumentViewerEditable } from "@/components/media/document-viewer"
 import { toast } from "sonner"
-import type { ItemDTO, ItemStatus, LocationDTO, CategoryDTO } from "@/data/types"
+import type { ItemDTO, ItemStatus, LocationDTO } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
 const itemSchema = z.object({
   code: z.string().min(1, "El codigo es requerido"),
+  oldCode: z.string().optional(),
   name: z.string().min(1, "El nombre es requerido"),
   status: z.enum(["Bueno", "Regular", "Malo"]),
-  quantity: z.number().min(1, "La cantidad debe ser al menos 1"),
   brand: z.string().optional(),
   model: z.string().optional(),
   serialNumber: z.string().optional(),
+  assetType: z.string().optional(),
   locationId: z.number().nullable().optional(),
-  categoryId: z.number().nullable().optional(),
   detailLocation: z.string().optional(),
   building: z.string().optional(),
   floor: z.string().optional(),
@@ -47,29 +47,28 @@ const itemSchema = z.object({
   acta: z.string().optional(),
 })
 
-type ItemFormInput = z.infer<typeof itemSchema>
+type ItemFormInput = z.infer<typeof itemSchema> & { insurancePolicy?: string[] }
 type FormErrors = Partial<Record<keyof ItemFormInput, string>> & { general?: string }
 
 type ItemFormProps = {
   mode: "create" | "edit"
   initialData?: ItemDTO | null
   locations: LocationDTO[]
-  categories: CategoryDTO[]
   onSubmit: (data: ItemFormInput & { photos?: string[]; acta?: string }) => Promise<ActionResult<ItemDTO>>
 }
 
-export function ItemForm({ mode, initialData, locations, categories, onSubmit }: ItemFormProps) {
+export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormProps) {
   const router = useRouter()
   const [formData, setFormData] = React.useState<ItemFormInput>(() => ({
     code: initialData?.code ?? "",
+    oldCode: initialData?.oldCode ?? "",
     name: initialData?.name ?? "",
     status: (initialData?.status as ItemStatus) ?? "Bueno",
-    quantity: initialData?.quantity ?? 1,
     brand: initialData?.brand ?? "",
     model: initialData?.model ?? "",
     serialNumber: initialData?.serialNumber ?? "",
+    assetType: initialData?.assetType ?? "",
     locationId: initialData?.locationId ?? null,
-    categoryId: initialData?.categoryId ?? null,
     detailLocation: initialData?.detailLocation ?? "",
     building: initialData?.building ?? "",
     floor: initialData?.floor ?? "",
@@ -81,18 +80,23 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
     acta: initialData?.acta ?? "",
   }))
   const [photos, setPhotos] = React.useState<string[]>(initialData?.photos ?? [])
+  const [insurancePolicies, setInsurancePolicies] = React.useState<string[]>(
+    initialData?.insurancePolicy ?? []
+  )
   const [actaKey, setActaKey] = React.useState<string>(initialData?.acta ?? "")
   const [uploadingPhoto, setUploadingPhoto] = React.useState(false)
   const [uploadingActa, setUploadingActa] = React.useState(false)
+  const [uploadingInsurance, setUploadingInsurance] = React.useState(false)
   const [errors, setErrors] = React.useState<FormErrors>({})
   const [isLoading, setIsLoading] = React.useState(false)
   const actaInputRef = React.useRef<HTMLInputElement | null>(null)
+  const insuranceInputRef = React.useRef<HTMLInputElement | null>(null)
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
     setFormData((prev) => ({
       ...prev,
-      [name]: name === "quantity" ? parseInt(value) || 1 : name === "locationId" ? parseInt(value) || null : value,
+      [name]: name === "locationId" ? parseInt(value) || null : value,
     }))
     setErrors((prev) => ({ ...prev, [name]: undefined, general: undefined }))
   }
@@ -109,36 +113,36 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
     }))
   }
 
-  const handleCategoryChange = (value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      categoryId: value === "none" ? null : parseInt(value),
-    }))
-  }
-
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const files = Array.from(e.target.files ?? [])
+    if (files.length === 0) return
 
     setUploadingPhoto(true)
     try {
-      const formData = new FormData()
-      formData.append("file", file)
-      formData.append("type", "photo")
+      const uploaded: string[] = []
+      for (const file of files) {
+        const formData = new FormData()
+        formData.append("file", file)
+        formData.append("type", "photo")
 
-      const response = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      })
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        })
 
-      if (!response.ok) {
-        const error = await response.json()
-        toast.error(error.message || "Error al subir la imagen")
-        return
+        if (!response.ok) {
+          const error = await response.json()
+          toast.error(error.message || "Error al subir la imagen")
+          continue
+        }
+
+        const data = await response.json()
+        uploaded.push(data.url)
       }
 
-      const data = await response.json()
-      setPhotos((prev) => [...prev, data.url])
+      if (uploaded.length > 0) {
+        setPhotos((prev) => [...prev, ...uploaded])
+      }
     } catch {
       toast.error("Error al subir la imagen")
     } finally {
@@ -178,8 +182,50 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
     }
   }
 
+  const handleInsuranceUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? [])
+    if (files.length === 0) return
+
+    setUploadingInsurance(true)
+    try {
+      const uploaded: string[] = []
+      for (const file of files) {
+        const formData = new FormData()
+        formData.append("file", file)
+        formData.append("type", "document")
+
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        })
+
+        if (!response.ok) {
+          const error = await response.json()
+          toast.error(error.message || "Error al subir la poliza")
+          continue
+        }
+
+        const data = await response.json()
+        uploaded.push(`${data.bucket}/${data.key}`)
+      }
+
+      if (uploaded.length > 0) {
+        setInsurancePolicies((prev) => [...prev, ...uploaded])
+      }
+    } catch {
+      toast.error("Error al subir la poliza")
+    } finally {
+      setUploadingInsurance(false)
+      e.target.value = ""
+    }
+  }
+
   const handleRemovePhoto = (index: number) => {
     setPhotos((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  const handleRemoveInsurance = (index: number) => {
+    setInsurancePolicies((prev) => prev.filter((_, i) => i !== index))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -205,6 +251,7 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
         ...result.data,
         photos: photos.length > 0 ? photos : undefined,
         acta: actaKey || undefined,
+        insurancePolicy: insurancePolicies.length > 0 ? insurancePolicies : undefined,
       })
 
       if (!response.ok) {
@@ -250,7 +297,18 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
               {errors.code && <p className="text-destructive text-sm">{errors.code}</p>}
             </div>
 
-            <div className="space-y-2 md:col-span-2">
+            <div className="space-y-2">
+              <Label htmlFor="oldCode">Codigo antiguo</Label>
+              <Input
+                id="oldCode"
+                name="oldCode"
+                value={formData.oldCode ?? ""}
+                onChange={handleInputChange}
+                disabled={isLoading}
+              />
+            </div>
+
+            <div className="space-y-2 md:col-span-3">
               <Label htmlFor="name">
                 Nombre <span className="text-destructive">*</span>
               </Label>
@@ -285,17 +343,14 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="quantity">Cantidad</Label>
+              <Label htmlFor="assetType">Tipo de activo</Label>
               <Input
-                id="quantity"
-                name="quantity"
-                type="number"
-                min={1}
-                value={formData.quantity}
+                id="assetType"
+                name="assetType"
+                value={formData.assetType ?? ""}
                 onChange={handleInputChange}
                 disabled={isLoading}
               />
-              {errors.quantity && <p className="text-destructive text-sm">{errors.quantity}</p>}
             </div>
 
             <div className="space-y-2">
@@ -372,24 +427,14 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="categoryId">Categoria</Label>
-              <Select
-                value={formData.categoryId?.toString() ?? "none"}
-                onValueChange={handleCategoryChange}
+              <Label htmlFor="floor">Piso</Label>
+              <Input
+                id="floor"
+                name="floor"
+                value={formData.floor}
+                onChange={handleInputChange}
                 disabled={isLoading}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar categoria" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Sin categoria</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat.id} value={cat.id.toString()}>
-                      {cat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              />
             </div>
 
             <div className="space-y-2">
@@ -479,6 +524,55 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
                 </div>
               )}
             </div>
+
+            <div className="space-y-2">
+              <Label>Polizas de seguro (PDF)</Label>
+              {insurancePolicies.length === 0 ? (
+                <p className="text-muted-foreground text-sm italic">
+                  Sin polizas
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {insurancePolicies.map((policy, index) => (
+                    <DocumentViewerEditable
+                      key={`${policy}-${index}`}
+                      documentKey={policy}
+                      label={`Poliza ${index + 1}`}
+                      onRemove={() => handleRemoveInsurance(index)}
+                    />
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Sube uno o mas archivos PDF"
+                  disabled
+                  className="flex-1"
+                />
+                <input
+                  ref={(el) => { insuranceInputRef.current = el }}
+                  type="file"
+                  accept=".pdf"
+                  multiple
+                  onChange={handleInsuranceUpload}
+                  disabled={isLoading || uploadingInsurance}
+                  className="hidden"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  disabled={isLoading || uploadingInsurance}
+                  onClick={() => insuranceInputRef.current?.click()}
+                >
+                  {uploadingInsurance ? (
+                    <IconLoader2 size={16} className="animate-spin" />
+                  ) : (
+                    <IconUpload size={16} />
+                  )}
+                </Button>
+              </div>
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -493,6 +587,7 @@ export function ItemForm({ mode, initialData, locations, categories, onSubmit }:
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 onChange={handlePhotoUpload}
                 disabled={isLoading || uploadingPhoto}
                 className="hidden"

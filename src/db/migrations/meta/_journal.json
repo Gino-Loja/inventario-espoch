@@ -5,36 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1771645858781,
-      "tag": "0000_add-fields-table-item-schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1771677006290,
-      "tag": "0001_add-field-cuantity-table-item",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1771902376949,
-      "tag": "0002_short_wolverine",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1772049769762,
-      "tag": "0003_robust_vulcan",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1773718303265,
-      "tag": "0004_flimsy_riptide",
+      "when": 1774445582884,
+      "tag": "0000_right_spyke",
       "breakpoints": true
     }
   ]

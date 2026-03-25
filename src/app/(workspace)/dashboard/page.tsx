@@ -6,21 +6,19 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Suspense } from "react"
-import { IconBox, IconAlertTriangle, IconTrendingUp, IconBuilding, IconCategory } from "@tabler/icons-react"
+import { IconBox, IconAlertTriangle, IconTrendingUp, IconBuilding } from "@tabler/icons-react"
 import { db } from "@/db/db"
 import { item } from "@/db/schemas/item-schema"
 import { location } from "@/db/schemas/location-schema"
-import { category } from "@/db/schemas/category-schema"
 import { auditLog } from "@/db/schemas/audit-schema"
 import { count, eq, desc, gte, and } from "drizzle-orm"
 import DashboardCharts from "@/components/dashboard/dashboard-charts"
 
 async function getDashboardData() {
-  const [[totalItemsResult], statusResults, locationsResult, categoriesResult, recentLogs] = await Promise.all([
+  const [[totalItemsResult], statusResults, locationsResult, recentLogs] = await Promise.all([
     db.select({ total: count() }).from(item),
     db.select({ status: item.status, count: count() }).from(item).groupBy(item.status),
     db.select({ total: count() }).from(location),
-    db.select({ total: count() }).from(category),
     db.select().from(auditLog).orderBy(desc(auditLog.createdAt)).limit(5)
   ])
 
@@ -72,7 +70,6 @@ async function getDashboardData() {
     totalItems,
     itemsByStatus,
     totalLocations: locationsResult[0]?.total ?? 0,
-    totalCategories: categoriesResult[0]?.total ?? 0,
     recentLogs,
     movementSeries: topLocations,
     statusSeries: [
@@ -242,15 +239,6 @@ export default async function DashboardPage() {
                   <div className="space-y-1">
                     <p className="text-sm font-medium">Ubicaciones</p>
                     <p className="text-2xl font-bold">{data.totalLocations}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center justify-between rounded-lg border p-3">
-                <div className="flex items-center gap-3">
-                  <IconCategory className="h-5 w-5 text-muted-foreground" />
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">Categorias</p>
-                    <p className="text-2xl font-bold">{data.totalCategories}</p>
                   </div>
                 </div>
               </div>

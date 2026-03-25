@@ -2,52 +2,53 @@
 
 import { createItemAction } from "@/actions/item-actions"
 import { ItemForm } from "@/components/items/item-form"
-import type { ItemDTO, LocationDTO, CategoryDTO } from "@/data/types"
+import type { ItemDTO, LocationDTO } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
 type FormInput = {
   code: string
+  oldCode?: string
   name: string
   status: "Bueno" | "Regular" | "Malo"
-  quantity: number
   brand?: string
   model?: string
   serialNumber?: string
+  assetType?: string
   locationId?: number | null
-  categoryId?: number | null
   detailLocation?: string
   building?: string
   floor?: string
   area?: string
   responsible?: string
   acquisitionDate: string
+  insurancePolicy?: string[]
   acta?: string
   photos?: string[]
 }
 
 type ItemCreateClientProps = {
   locations: LocationDTO[]
-  categories: CategoryDTO[]
 }
 
-export function ItemCreateClient({ locations, categories }: ItemCreateClientProps) {
+export function ItemCreateClient({ locations }: ItemCreateClientProps) {
   const handleSubmit = async (data: FormInput): Promise<ActionResult<ItemDTO>> => {
     return createItemAction({
       code: data.code,
+      oldCode: data.oldCode ?? null,
       name: data.name,
       status: data.status,
-      quantity: data.quantity,
       brand: data.brand ?? null,
       model: data.model ?? null,
       serialNumber: data.serialNumber ?? null,
+      assetType: data.assetType ?? null,
       locationId: data.locationId ?? null,
-      categoryId: data.categoryId ?? null,
       detailLocation: data.detailLocation ?? null,
       building: data.building ?? null,
       floor: data.floor ?? null,
       area: data.area ?? null,
       responsible: data.responsible ?? null,
       acquisitionDate: new Date(data.acquisitionDate),
+      insurancePolicy: data.insurancePolicy ?? null,
       acta: data.acta ?? null,
       photos: data.photos ?? null,
     })
@@ -57,7 +58,6 @@ export function ItemCreateClient({ locations, categories }: ItemCreateClientProp
     <ItemForm
       mode="create"
       locations={locations}
-      categories={categories}
       onSubmit={handleSubmit}
     />
   )

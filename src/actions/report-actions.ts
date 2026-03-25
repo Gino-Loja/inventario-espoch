@@ -4,7 +4,6 @@ import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib"
 import { getDataQualityCounts, getInventoryByLocationReport, listItemsForReport, listItemsWithDataGaps } from "@/data/item-dto"
 import { getAuditLogs } from "@/audit/audit.service"
 import { getLocationById } from "@/data/location-dto"
-import { getCategoryById } from "@/data/category-dto"
 import { logExport } from "@/audit/audit.helpers"
 import { toActionResult, type ActionResult } from "@/lib/result"
 import type { ItemListFilters, ItemStatus } from "@/data/types"
@@ -32,14 +31,12 @@ type ReportSummary = {
   malo: number
 }
 
-const COLUMN_WIDTHS = [45, 110, 45, 35, 65, 65, 85, 65]
+const COLUMN_WIDTHS = [55, 150, 50, 95, 95, 70]
 const COLUMN_HEADERS = [
   "Codigo",
   "Nombre",
   "Estado",
-  "Cant.",
   "Ubicacion",
-  "Categoria",
   "Responsable",
   "Fecha",
 ]
@@ -54,7 +51,6 @@ function formatFilters(filters?: ItemListFilters): string | undefined {
   if (filters.search) parts.push(`Busqueda: ${filters.search}`)
   if (filters.status) parts.push(`Estado: ${filters.status}`)
   if (filters.locationId) parts.push(`Ubicacion ID: ${filters.locationId}`)
-  if (filters.categoryId) parts.push(`Categoria ID: ${filters.categoryId}`)
   return parts.length > 0 ? parts.join(" | ") : undefined
 }
 
@@ -127,10 +123,6 @@ async function resolveFilterNames(filters?: ItemListFilters): Promise<Record<str
   if (filters?.locationId) {
     const location = await getLocationById(filters.locationId)
     if (location.ok) names.location = location.data.name
-  }
-  if (filters?.categoryId) {
-    const category = await getCategoryById(filters.categoryId)
-    if (category.ok) names.category = category.data.name
   }
   return names
 }
@@ -209,9 +201,6 @@ export async function generateInventoryReportPdf(
     if (filters?.status) filterParts.push(`Estado: ${filters.status}`)
     if (filters?.locationId) {
       filterParts.push(`Ubicacion: ${filterNames.location ?? filters.locationId}`)
-    }
-    if (filters?.categoryId) {
-      filterParts.push(`Categoria: ${filterNames.category ?? filters.categoryId}`)
     }
     if (filterParts.length > 0) {
       drawText(`Filtros: ${filterParts.join(" | ")}`, margin, 9)
@@ -327,14 +316,12 @@ export async function generateInventoryReportPdf(
       item.code,
       item.name,
       item.status,
-      item.quantity.toString(),
       item.locationName ?? "-",
-      item.categoryName ?? "-",
       item.responsible ?? "-",
       formatDate(item.acquisitionDate),
     ]
 
-    const responsibleIndex = 6
+    const responsibleIndex = 4
     const responsibleWidth = COLUMN_WIDTHS[responsibleIndex] - 4
     const responsibleLines = wrapText(values[responsibleIndex], responsibleWidth, font, textSize, 2)
     const rowLines = Math.max(1, responsibleLines.length)
@@ -646,13 +633,6 @@ export async function generateOperativoReportPdf(
     )
     drawTableRow(
       [
-        "Sin categoría",
-        `${dataQuality.missingCategory} (${formatPercent(dataQuality.missingCategory, dataQuality.total)})`,
-      ],
-      widths
-    )
-    drawTableRow(
-      [
         "Sin responsable",
         `${dataQuality.missingResponsible} (${formatPercent(dataQuality.missingResponsible, dataQuality.total)})`,
       ],
@@ -665,15 +645,14 @@ export async function generateOperativoReportPdf(
   if (dataGaps.length === 0) {
     drawLine("No hay items con datos incompletos.")
   } else {
-    const headers = ["Código", "Nombre", "Ubicación", "Categoría", "Responsable"]
-    const widths = [70, 170, 90, 90, 90]
+    const headers = ["Código", "Nombre", "Ubicación", "Responsable"]
+    const widths = [80, 200, 120, 120]
     drawTableHeader(headers, widths)
     dataGaps.forEach((row) => {
       const locationLabel = row.locationName ?? "Falta"
-      const categoryLabel = row.categoryName ?? "Falta"
       const responsibleLabel = row.responsible && row.responsible.trim() ? row.responsible : "Falta"
       drawTableRow(
-        [row.code, row.name, locationLabel, categoryLabel, responsibleLabel],
+        [row.code, row.name, locationLabel, responsibleLabel],
         widths
       )
     })

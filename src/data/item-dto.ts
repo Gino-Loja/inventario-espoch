@@ -2,7 +2,6 @@ import 'server-only'
 import { db } from '@/db/db'
 import { item } from '@/db/schemas/item-schema'
 import { location } from '@/db/schemas/location-schema'
-import { category } from '@/db/schemas/category-schema'
 import { eq, ilike, or, and, count, desc, inArray, sql } from 'drizzle-orm'
 import { requireAuth, requirePermission } from './auth'
 import { NotFoundError, ValidationError, DuplicateError, DatabaseError } from '@/lib/errors'
@@ -12,17 +11,15 @@ import type { ItemDTO, ItemCreateInput, ItemUpdateInput, PaginationParams, Pagin
 
 function toItemDTO(
   row: typeof item.$inferSelect,
-  locationName?: string | null,
-  categoryName?: string | null
+  locationName?: string | null
 ): ItemDTO {
   return {
     id: row.id,
     code: row.code,
+    oldCode: row.oldCode ?? null,
     name: row.name,
     status: row.status,
-    quantity: row.quantity,
     locationId: row.locationId,
-    categoryId: row.categoryId,
     detailLocation: row.detailLocation,
     building: row.building,
     floor: row.floor,
@@ -31,11 +28,12 @@ function toItemDTO(
     brand: row.brand,
     model: row.model,
     serialNumber: row.serialNumber,
+    assetType: row.assetType ?? null,
     acquisitionDate: row.acquisitionDate,
+    insurancePolicy: row.insurancePolicy ?? null,
     acta: row.acta,
     photos: row.photos,
     locationName: locationName ?? null,
-    categoryName: categoryName ?? null,
   }
 }
 
@@ -91,10 +89,6 @@ export async function listItems(
       conditions.push(eq(item.locationId, filters.locationId))
     }
 
-    if (filters?.categoryId) {
-      conditions.push(eq(item.categoryId, filters.categoryId))
-    }
-
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
     const [rows, [{ count: total }]] = await Promise.all([
@@ -102,11 +96,9 @@ export async function listItems(
         .select({
           item: item,
           location: location,
-          category: category,
         })
         .from(item)
         .leftJoin(location, eq(item.locationId, location.id))
-        .leftJoin(category, eq(item.categoryId, category.id))
         .where(whereClause)
         .orderBy(desc(item.createdAt))
         .limit(pageSize)
@@ -117,7 +109,7 @@ export async function listItems(
     await requireAuth()
 
     return Ok({
-      items: rows.map((row) => toItemDTO(row.item, row.location?.name, row.category?.name)),
+      items: rows.map((row) => toItemDTO(row.item, row.location?.name)),
       total: total,
       page,
       pageSize,
@@ -147,17 +139,14 @@ export type ItemExportRow = {
   floor: string | null
   area: string | null
   responsible: string | null
-  quantity: number
-  insurancePolicy: string | null
+  insurancePolicy: string[] | null
 }
 
 export type ItemReportRow = {
   code: string
   name: string
   status: ItemStatus
-  quantity: number
   locationName: string | null
-  categoryName: string | null
   responsible: string | null
   acquisitionDate: Date
 }
@@ -191,10 +180,6 @@ export async function listItemsForExport(
       conditions.push(eq(item.locationId, filters.locationId))
     }
 
-    if (filters?.categoryId) {
-      conditions.push(eq(item.categoryId, filters.categoryId))
-    }
-
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
     const rows = await db
@@ -224,7 +209,6 @@ export async function listItemsForExport(
         floor: row.item.floor ?? null,
         area: row.item.area ?? null,
         responsible: row.item.responsible ?? null,
-        quantity: row.item.quantity ?? 1,
         insurancePolicy: row.item.insurancePolicy ?? null,
       }))
     )
@@ -265,21 +249,15 @@ export async function listItemsForReport(
       conditions.push(eq(item.locationId, filters.locationId))
     }
 
-    if (filters?.categoryId) {
-      conditions.push(eq(item.categoryId, filters.categoryId))
-    }
-
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
     const rows = await db
       .select({
         item: item,
         location: location,
-        category: category,
       })
       .from(item)
       .leftJoin(location, eq(item.locationId, location.id))
-      .leftJoin(category, eq(item.categoryId, category.id))
       .where(whereClause)
       .orderBy(desc(item.createdAt))
 
@@ -288,9 +266,7 @@ export async function listItemsForReport(
         code: row.item.code,
         name: row.item.name,
         status: row.item.status,
-        quantity: row.item.quantity ?? 1,
         locationName: row.location?.name ?? null,
-        categoryName: row.category?.name ?? null,
         responsible: row.item.responsible ?? null,
         acquisitionDate: row.item.acquisitionDate,
       }))
@@ -344,7 +320,6 @@ export async function getDataQualityCounts(): Promise<Result<DataQualityCounts>>
       .select({
         total: count(),
         missingLocation: sql<number>`sum(case when ${item.locationId} is null then 1 else 0 end)`,
-        missingCategory: sql<number>`sum(case when ${item.categoryId} is null then 1 else 0 end)`,
         missingResponsible: sql<number>`sum(case when ${item.responsible} is null or ${item.responsible} = '' then 1 else 0 end)`,
       })
       .from(item)
@@ -352,7 +327,6 @@ export async function getDataQualityCounts(): Promise<Result<DataQualityCounts>>
     return Ok({
       total: Number(row?.total ?? 0),
       missingLocation: Number(row?.missingLocation ?? 0),
-      missingCategory: Number(row?.missingCategory ?? 0),
       missingResponsible: Number(row?.missingResponsible ?? 0),
     })
   } catch (error) {
@@ -370,16 +344,13 @@ export async function listItemsWithDataGaps(limit: number = 50): Promise<Result<
         code: item.code,
         name: item.name,
         locationName: location.name,
-        categoryName: category.name,
         responsible: item.responsible,
       })
       .from(item)
       .leftJoin(location, eq(item.locationId, location.id))
-      .leftJoin(category, eq(item.categoryId, category.id))
       .where(
         or(
           sql`${item.locationId} is null`,
-          sql`${item.categoryId} is null`,
           sql`${item.responsible} is null or ${item.responsible} = ''`
         )
       )
@@ -392,7 +363,6 @@ export async function listItemsWithDataGaps(limit: number = 50): Promise<Result<
         code: row.code,
         name: row.name,
         locationName: row.locationName ?? null,
-        categoryName: row.categoryName ?? null,
         responsible: row.responsible ?? null,
       }))
     )
@@ -413,11 +383,9 @@ export async function getItemById(id: number): Promise<Result<ItemDTO>> {
       .select({
         item: item,
         location: location,
-        category: category,
       })
       .from(item)
       .leftJoin(location, eq(item.locationId, location.id))
-      .leftJoin(category, eq(item.categoryId, category.id))
       .where(eq(item.id, id))
       .limit(1)
 
@@ -425,7 +393,7 @@ export async function getItemById(id: number): Promise<Result<ItemDTO>> {
       throw new NotFoundError('Item', id)
     }
 
-    return Ok(toItemDTO(row.item, row.location?.name, row.category?.name))
+    return Ok(toItemDTO(row.item, row.location?.name))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
       return Err(error)
@@ -446,11 +414,9 @@ export async function getItemByCode(code: string): Promise<Result<ItemDTO>> {
       .select({
         item: item,
         location: location,
-        category: category,
       })
       .from(item)
       .leftJoin(location, eq(item.locationId, location.id))
-      .leftJoin(category, eq(item.categoryId, category.id))
       .where(eq(item.code, code))
       .limit(1)
 
@@ -458,7 +424,7 @@ export async function getItemByCode(code: string): Promise<Result<ItemDTO>> {
       throw new NotFoundError('Item con codigo', code)
     }
 
-    return Ok(toItemDTO(row.item, row.location?.name, row.category?.name))
+    return Ok(toItemDTO(row.item, row.location?.name))
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError) {
       return Err(error)
@@ -494,14 +460,12 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
         brand: input.brand ?? null,
         assetType: input.assetType ?? null,
         locationId: input.locationId ?? null,
-        categoryId: input.categoryId ?? null,
         detailLocation: input.detailLocation ?? null,
         building: input.building ?? null,
         floor: input.floor ?? null,
         area: input.area ?? null,
         responsible: input.responsible ?? null,
         status: input.status,
-        quantity: input.quantity ?? 1,
         acquisitionDate: input.acquisitionDate,
         insurancePolicy: input.insurancePolicy ?? null,
         photos: input.photos ?? null,
@@ -513,7 +477,6 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
       code: newItem.code,
       name: newItem.name,
       status: newItem.status,
-      quantity: newItem.quantity,
       locationId: newItem.locationId,
     })
 

@@ -1,9 +1,8 @@
 import { listItems } from "@/data/item-dto"
 import { listLocations } from "@/data/location-dto"
-import { listCategories } from "@/data/category-dto"
 import { InventoryReport } from "@/components/reports/inventory-report"
 import { isOk } from "@/lib/result"
-import type { LocationDTO, CategoryDTO, PaginatedResult, ItemDTO } from "@/data/types"
+import type { LocationDTO, PaginatedResult, ItemDTO } from "@/data/types"
 
 export const dynamic = "force-dynamic"
 
@@ -13,7 +12,6 @@ type InventoryReportPageProps = {
     search?: string
     status?: string
     locationId?: string
-    categoryId?: string
   }>
 }
 
@@ -25,12 +23,10 @@ export default async function InventoryReportPage({ searchParams }: InventoryRep
   const search = params.search ?? ""
   const status = params.status as "Bueno" | "Regular" | "Malo" | undefined
   const locationId = params.locationId ? parseInt(params.locationId) : undefined
-  const categoryId = params.categoryId ? parseInt(params.categoryId) : undefined
 
-  const [itemsResult, locationsResult, categoriesResult] = await Promise.all([
-    listItems({ page, pageSize: DEFAULT_PAGE_SIZE }, { search, status, locationId, categoryId }),
+  const [itemsResult, locationsResult] = await Promise.all([
+    listItems({ page, pageSize: DEFAULT_PAGE_SIZE }, { search, status, locationId }),
     listLocations(),
-    listCategories(),
   ])
 
   const emptyResult: PaginatedResult<ItemDTO> = {
@@ -43,7 +39,6 @@ export default async function InventoryReportPage({ searchParams }: InventoryRep
 
   const itemsData = isOk(itemsResult) ? itemsResult.data : emptyResult
   const locations: LocationDTO[] = isOk(locationsResult) ? locationsResult.data.items : []
-  const categories: CategoryDTO[] = isOk(categoriesResult) ? categoriesResult.data.items : []
 
-  return <InventoryReport data={itemsData} locations={locations} categories={categories} />
+  return <InventoryReport data={itemsData} locations={locations} />
 }

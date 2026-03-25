@@ -1,9 +1,8 @@
 import { listItems } from "@/data/item-dto"
 import { listLocations } from "@/data/location-dto"
-import { listCategories } from "@/data/category-dto"
 import { MoveItemsClient } from "./move-items-client"
 import { isOk } from "@/lib/result"
-import type { PaginatedResult, ItemDTO, LocationDTO, CategoryDTO } from "@/data/types"
+import type { PaginatedResult, ItemDTO, LocationDTO } from "@/data/types"
 
 export const dynamic = "force-dynamic"
 
@@ -13,7 +12,6 @@ type MoveItemsPageProps = {
     search?: string
     status?: string
     locationId?: string
-    categoryId?: string
   }>
 }
 
@@ -25,15 +23,13 @@ export default async function MoveItemsPage({ searchParams }: MoveItemsPageProps
   const search = params.search ?? ""
   const status = params.status as "Bueno" | "Regular" | "Malo" | undefined
   const locationId = params.locationId ? parseInt(params.locationId) : undefined
-  const categoryId = params.categoryId ? parseInt(params.categoryId) : undefined
 
-  const [itemsResult, locationsResult, categoriesResult] = await Promise.all([
+  const [itemsResult, locationsResult] = await Promise.all([
     listItems(
       { page, pageSize: DEFAULT_PAGE_SIZE },
-      { search, status, locationId, categoryId }
+      { search, status, locationId }
     ),
     listLocations(),
-    listCategories(),
   ])
 
   const emptyResult: PaginatedResult<ItemDTO> = {
@@ -46,7 +42,6 @@ export default async function MoveItemsPage({ searchParams }: MoveItemsPageProps
 
   const itemsData = isOk(itemsResult) ? itemsResult.data : emptyResult
   const locations: LocationDTO[] = isOk(locationsResult) ? locationsResult.data.items : []
-  const categories: CategoryDTO[] = isOk(categoriesResult) ? categoriesResult.data.items : []
 
-  return <MoveItemsClient data={itemsData} locations={locations} categories={categories} />
+  return <MoveItemsClient data={itemsData} locations={locations} />
 }

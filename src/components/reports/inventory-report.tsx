@@ -21,15 +21,14 @@ import {
 import { IconDownload, IconLoader2, IconSearch } from "@tabler/icons-react"
 import { generateInventoryReportPdf } from "@/actions/report-actions"
 import { Pagination } from "@/components/ui/pagination"
-import type { LocationDTO, CategoryDTO, ItemStatus, PaginatedResult, ItemDTO } from "@/data/types"
+import type { LocationDTO, ItemStatus, PaginatedResult, ItemDTO } from "@/data/types"
 
 type InventoryReportProps = {
   data: PaginatedResult<ItemDTO>
   locations: LocationDTO[]
-  categories: CategoryDTO[]
 }
 
-export function InventoryReport({ data, locations, categories }: InventoryReportProps) {
+export function InventoryReport({ data, locations }: InventoryReportProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [isGenerating, setIsGenerating] = React.useState(false)
@@ -39,17 +38,15 @@ export function InventoryReport({ data, locations, categories }: InventoryReport
   const [searchValue, setSearchValue] = React.useState(searchParams.get("search") ?? "")
   const [statusFilter, setStatusFilter] = React.useState(searchParams.get("status") ?? "all")
   const [locationFilter, setLocationFilter] = React.useState(searchParams.get("locationId") ?? "all")
-  const [categoryFilter, setCategoryFilter] = React.useState(searchParams.get("categoryId") ?? "all")
 
   React.useEffect(() => {
     const debounce = setTimeout(() => {
       const currentSearch = searchParams.get("search") ?? ""
       const currentStatus = searchParams.get("status") ?? "all"
       const currentLocation = searchParams.get("locationId") ?? "all"
-      const currentCategory = searchParams.get("categoryId") ?? "all"
       const newSearch = searchValue.trim()
 
-      if (currentSearch === newSearch && currentStatus === statusFilter && currentLocation === locationFilter && currentCategory === categoryFilter) return
+      if (currentSearch === newSearch && currentStatus === statusFilter && currentLocation === locationFilter) return
 
       const params = new URLSearchParams(searchParams.toString())
       if (newSearch) {
@@ -67,17 +64,12 @@ export function InventoryReport({ data, locations, categories }: InventoryReport
       } else {
         params.delete("locationId")
       }
-      if (categoryFilter && categoryFilter !== "all") {
-        params.set("categoryId", categoryFilter)
-      } else {
-        params.delete("categoryId")
-      }
       params.delete("page")
       router.push(`/reportes/inventario?${params.toString()}`)
     }, 300)
 
     return () => clearTimeout(debounce)
-  }, [searchValue, statusFilter, locationFilter, categoryFilter, router, searchParams])
+  }, [searchValue, statusFilter, locationFilter, router, searchParams])
 
   const handleExport = async () => {
     setIsGenerating(true)
@@ -88,7 +80,6 @@ export function InventoryReport({ data, locations, categories }: InventoryReport
         search: searchValue.trim() ? searchValue.trim() : undefined,
         status: statusFilter !== "all" ? (statusFilter as ItemStatus) : undefined,
         locationId: locationFilter !== "all" ? Number(locationFilter) : undefined,
-        categoryId: categoryFilter !== "all" ? Number(categoryFilter) : undefined,
       })
 
       if (!response.ok) {
@@ -182,19 +173,6 @@ export function InventoryReport({ data, locations, categories }: InventoryReport
                 ))}
               </SelectContent>
             </Select>
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-full lg:w-[200px]">
-                <SelectValue placeholder="Categoria" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas</SelectItem>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.id.toString()}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
 
           <div className="mt-4">
@@ -223,7 +201,7 @@ export function InventoryReport({ data, locations, categories }: InventoryReport
         <CardContent>
           {data.items.length === 0 ? (
             <div className="text-muted-foreground py-8 text-center">
-              {searchValue.trim() || statusFilter !== "all" || locationFilter !== "all" || categoryFilter !== "all"
+              {searchValue.trim() || statusFilter !== "all" || locationFilter !== "all"
                 ? "No se encontraron items con ese criterio de busqueda."
                 : "No hay items registrados."}
             </div>
@@ -235,9 +213,7 @@ export function InventoryReport({ data, locations, categories }: InventoryReport
                     <th className="py-2 text-left font-medium">Codigo</th>
                     <th className="py-2 text-left font-medium">Nombre</th>
                     <th className="py-2 text-left font-medium">Estado</th>
-                    <th className="py-2 text-left font-medium">Cantidad</th>
                     <th className="py-2 text-left font-medium">Ubicacion</th>
-                    <th className="py-2 text-left font-medium">Categoria</th>
                     <th className="py-2 text-left font-medium">Responsable</th>
                     <th className="py-2 text-left font-medium">Fecha</th>
                   </tr>
@@ -248,9 +224,7 @@ export function InventoryReport({ data, locations, categories }: InventoryReport
                       <td className="py-2 font-mono">{item.code}</td>
                       <td className="py-2">{item.name}</td>
                       <td className="py-2">{item.status}</td>
-                      <td className="py-2">{item.quantity}</td>
                       <td className="py-2">{item.locationName ?? "-"}</td>
-                      <td className="py-2">{item.categoryName ?? "-"}</td>
                       <td className="py-2">{item.responsible ?? "-"}</td>
                       <td className="py-2">
                         {new Date(item.acquisitionDate).toLocaleDateString("es-EC")}

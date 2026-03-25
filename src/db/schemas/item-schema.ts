@@ -5,7 +5,6 @@ import {
   bigint,
   pgEnum,
   index,
-  integer,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { location } from "./location-schema";
@@ -28,7 +27,6 @@ export const item = pgTable(
       () => location.id,
       { onDelete: "set null" }
     ),
-    categoryId: bigint("category_id", { mode: "number" }),
     detailLocation: text("detail_location"),
     building: text("building"),
     floor: text("floor"),
@@ -36,10 +34,9 @@ export const item = pgTable(
     responsible: text("responsible"),
 
     status: itemStatusEnum("status").notNull(),
-    quantity: integer("quantity").notNull().default(1),
 
     acquisitionDate: timestamp("acquisition_date", { withTimezone: true }).notNull(),
-    insurancePolicy: text("insurance_policy"),
+    insurancePolicy: text("insurance_policy").array(),
 
     photos: text("photos").array(),
     acta: text("acta"),
@@ -52,7 +49,6 @@ export const item = pgTable(
   },
   (table) => [
     index("item_location_id_idx").on(table.locationId),
-    index("item_category_id_idx").on(table.categoryId)
   ]
 );
 

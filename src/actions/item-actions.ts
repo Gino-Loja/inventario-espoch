@@ -109,13 +109,12 @@ const EXPORT_HEADERS = [
   "floor",
   "area",
   "responsible",
-  "quantity",
   "insurancePolicy",
 ] as const
 
-function toCSVValue(value: string | number | null | undefined): string {
+function toCSVValue(value: string | number | string[] | null | undefined): string {
   if (value === null || value === undefined) return ""
-  const text = String(value)
+  const text = Array.isArray(value) ? value.join("|") : String(value)
   if (/[",\n]/.test(text)) {
     return `"${text.replace(/"/g, '""')}"`
   }
@@ -134,7 +133,6 @@ function formatExportFilters(filters?: ItemListFilters): string | undefined {
   if (filters.search) parts.push(`search=${filters.search}`)
   if (filters.status) parts.push(`status=${filters.status}`)
   if (filters.locationId) parts.push(`locationId=${filters.locationId}`)
-  if (filters.categoryId) parts.push(`categoryId=${filters.categoryId}`)
   return parts.length > 0 ? parts.join(", ") : undefined
 }
 
@@ -165,7 +163,6 @@ export async function exportItemsCSV(
       row.floor,
       row.area,
       row.responsible,
-      row.quantity,
       row.insurancePolicy,
     ]
       .map(toCSVValue)

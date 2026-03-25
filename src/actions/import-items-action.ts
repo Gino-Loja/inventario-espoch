@@ -30,11 +30,13 @@ const OPTIONAL_FIELDS = [
   "floor",
   "area",
   "responsible",
-  "quantity",
   "insurancePolicy",
+  "acta",
+  "photos",
 ]
 
 const VALID_STATUSES: ItemStatus[] = ["Bueno", "Regular", "Malo"]
+const LIST_SEPARATOR = "|"
 
 function parseCSV(csvText: string): CSVRow[] {
   const lines = csvText.trim().split(/\r?\n/)
@@ -91,11 +93,16 @@ function validateRow(row: CSVRow, rowNumber: number): { valid: boolean; error?: 
     return { valid: false, error: `Formato de fecha invalido '${row.acquisitionDate}'. Use YYYY-MM-DD` }
   }
 
-  if (row.quantity && isNaN(parseInt(row.quantity))) {
-    return { valid: false, error: `Cantidad invalida '${row.quantity}'` }
-  }
-
   return { valid: true }
+}
+
+function parseListField(value?: string): string[] | null {
+  if (!value) return null
+  const items = value
+    .split(LIST_SEPARATOR)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+  return items.length > 0 ? items : null
 }
 
 export async function importItemsFromCSV(csvText: string): Promise<ActionResult<ImportResult>> {
@@ -181,9 +188,10 @@ export async function importItemsFromCSV(csvText: string): Promise<ActionResult<
           area: row.area?.trim() || null,
           responsible: row.responsible?.trim() || null,
           status: row.status as ItemStatus,
-          quantity: row.quantity ? parseInt(row.quantity) : 1,
           acquisitionDate: new Date(row.acquisitionDate),
-          insurancePolicy: row.insurancePolicy?.trim() || null,
+          insurancePolicy: parseListField(row.insurancePolicy),
+          acta: row.acta?.trim() || null,
+          photos: parseListField(row.photos),
         })
 
         existingCodes.add(row.code)
@@ -226,8 +234,9 @@ export async function getSampleCSV(): Promise<string> {
     "floor",
     "area",
     "responsible",
-    "quantity",
     "insurancePolicy",
+    "acta",
+    "photos",
   ]
 
   const sampleRow = [
@@ -246,8 +255,9 @@ export async function getSampleCSV(): Promise<string> {
     "1",
     "Administracion",
     "Juan Perez",
-    "1",
-    "POL-2024-001",
+    "POL-2024-001|POL-2024-002",
+    "documents/acta-2024-001.pdf",
+    "photos/item-001-1.jpg|photos/item-001-2.jpg",
   ]
 
   return `${headers.join(",")}\n${sampleRow.join(",")}`

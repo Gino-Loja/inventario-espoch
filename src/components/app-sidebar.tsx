@@ -16,7 +16,6 @@ import {
 } from "@/components/ui/sidebar";
 import {
   IconBox,
-  IconCategory,
   IconChartBar,
   IconUsers,
   IconHome,
@@ -48,11 +47,6 @@ const data = {
         { title: "Importar", url: "/items/import" },
         { title: "Mover items", url: "/items/move" },
       ],
-    },
-    {
-      title: "Categorias",
-      url: "/category",
-      icon: <IconCategory />,
     },
     {
       title: "Reportes",

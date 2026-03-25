@@ -3,11 +3,10 @@ export type ItemStatus = 'Bueno' | 'Regular' | 'Malo'
 export type ItemDTO = {
   id: number
   code: string
+  oldCode: string | null
   name: string
   status: ItemStatus
-  quantity: number
   locationId: number | null
-  categoryId: number | null
   detailLocation: string | null
   building: string | null
   floor: string | null
@@ -16,11 +15,12 @@ export type ItemDTO = {
   brand: string | null
   model: string | null
   serialNumber: string | null
+  assetType: string | null
   acquisitionDate: Date
+  insurancePolicy: string[] | null
   acta: string | null
   photos: string[] | null
   locationName?: string | null
-  categoryName?: string | null
 }
 
 export type ItemCreateInput = {
@@ -32,16 +32,14 @@ export type ItemCreateInput = {
   brand?: string | null
   assetType?: string | null
   locationId?: number | null
-  categoryId?: number | null
   detailLocation?: string | null
   building?: string | null
   floor?: string | null
   area?: string | null
   responsible?: string | null
   status: ItemStatus
-  quantity?: number
   acquisitionDate: Date
-  insurancePolicy?: string | null
+  insurancePolicy?: string[] | null
   photos?: string[] | null
   acta?: string | null
 }
@@ -52,7 +50,6 @@ export type ItemListFilters = {
   search?: string
   status?: ItemStatus
   locationId?: number
-  categoryId?: number
 }
 
 export type UserDTO = {
@@ -136,27 +133,6 @@ export type PresignedUploadUrl = {
   publicUrl: string
 }
 
-export type CategoryDTO = {
-  id: number
-  name: string
-  code: string | null
-  description: string | null
-  createdAt: Date
-  updatedAt: Date
-}
-
-export type CategoryCreateInput = {
-  name: string
-  code?: string | null
-  description?: string | null
-}
-
-export type CategoryUpdateInput = Partial<CategoryCreateInput>
-
-export type CategoryListFilters = {
-  search?: string
-}
-
 export type InventoryByLocationRow = {
   locationId: number | null
   locationName: string | null
@@ -169,7 +145,6 @@ export type InventoryByLocationRow = {
 export type DataQualityCounts = {
   total: number
   missingLocation: number
-  missingCategory: number
   missingResponsible: number
 }
 
@@ -178,6 +153,5 @@ export type DataGapItemRow = {
   code: string
   name: string
   locationName: string | null
-  categoryName: string | null
   responsible: string | null
 }

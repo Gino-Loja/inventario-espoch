@@ -40,13 +40,12 @@ import {
 } from "@tabler/icons-react"
 import { Pagination } from "@/components/ui/pagination"
 import { moveItemsAction } from "@/actions/item-actions"
-import type { ItemDTO, PaginatedResult, ItemStatus, LocationDTO, CategoryDTO } from "@/data/types"
+import type { ItemDTO, PaginatedResult, ItemStatus, LocationDTO } from "@/data/types"
 import type { ActionResult } from "@/lib/result"
 
 type MoveItemsClientProps = {
   data: PaginatedResult<ItemDTO>
   locations: LocationDTO[]
-  categories: CategoryDTO[]
 }
 
 function getStatusBadgeVariant(status: ItemStatus): "success" | "warning" | "error" {
@@ -60,7 +59,7 @@ function getStatusBadgeVariant(status: ItemStatus): "success" | "warning" | "err
   }
 }
 
-export function MoveItemsClient({ data, locations, categories }: MoveItemsClientProps) {
+export function MoveItemsClient({ data, locations }: MoveItemsClientProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [selectedIds, setSelectedIds] = React.useState<Set<number>>(new Set())
@@ -71,7 +70,6 @@ export function MoveItemsClient({ data, locations, categories }: MoveItemsClient
   const [searchValue, setSearchValue] = React.useState(searchParams.get("search") ?? "")
   const [statusFilter, setStatusFilter] = React.useState(searchParams.get("status") ?? "all")
   const [locationFilter, setLocationFilter] = React.useState(searchParams.get("locationId") ?? "all")
-  const [categoryFilter, setCategoryFilter] = React.useState(searchParams.get("categoryId") ?? "all")
   const [confirmDialogOpen, setConfirmDialogOpen] = React.useState(false)
 
   const currentPage = searchParams.get("page") ? parseInt(searchParams.get("page")!) : 1
@@ -81,10 +79,9 @@ export function MoveItemsClient({ data, locations, categories }: MoveItemsClient
       const currentSearch = searchParams.get("search") ?? ""
       const currentStatus = searchParams.get("status") ?? "all"
       const currentLocation = searchParams.get("locationId") ?? "all"
-      const currentCategory = searchParams.get("categoryId") ?? "all"
       const newSearch = searchValue.trim()
 
-      if (currentSearch === newSearch && currentStatus === statusFilter && currentLocation === locationFilter && currentCategory === categoryFilter) return
+      if (currentSearch === newSearch && currentStatus === statusFilter && currentLocation === locationFilter) return
 
       const params = new URLSearchParams(searchParams.toString())
       if (newSearch) {
@@ -102,17 +99,12 @@ export function MoveItemsClient({ data, locations, categories }: MoveItemsClient
       } else {
         params.delete("locationId")
       }
-      if (categoryFilter && categoryFilter !== "all") {
-        params.set("categoryId", categoryFilter)
-      } else {
-        params.delete("categoryId")
-      }
       params.delete("page")
       router.push(`/items/move?${params.toString()}`)
     }, 300)
 
     return () => clearTimeout(debounce)
-  }, [searchValue, statusFilter, locationFilter, categoryFilter, router, searchParams])
+  }, [searchValue, statusFilter, locationFilter, router, searchParams])
 
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -266,24 +258,11 @@ export function MoveItemsClient({ data, locations, categories }: MoveItemsClient
               ))}
             </SelectContent>
           </Select>
-          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-full lg:w-[180px]">
-              <SelectValue placeholder="Categoria" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas las categorias</SelectItem>
-              {categories.map((cat) => (
-                <SelectItem key={cat.id} value={cat.id.toString()}>
-                  {cat.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </div>
 
         {data.items.length === 0 ? (
           <div className="text-muted-foreground py-8 text-center">
-            {searchValue.trim() || statusFilter !== "all" || locationFilter !== "all" || categoryFilter !== "all"
+            {searchValue.trim() || statusFilter !== "all" || locationFilter !== "all"
               ? "No se encontraron items con ese criterio de busqueda."
               : "No hay items registrados."}
           </div>
@@ -384,11 +363,10 @@ export function MoveItemsClient({ data, locations, categories }: MoveItemsClient
                       {item.model && <span className="ml-2">• {item.model}</span>}
                     </div>
                     <div className="text-muted-foreground text-xs">
-                      Cantidad: {item.quantity}
-                      {item.locationName && (
-                        <span className="ml-2">
-                          • <span className="text-primary">{item.locationName}</span>
-                        </span>
+                      {item.locationName ? (
+                        <span className="text-primary">{item.locationName}</span>
+                      ) : (
+                        <span>Sin ubicación</span>
                       )}
                     </div>
                   </div>

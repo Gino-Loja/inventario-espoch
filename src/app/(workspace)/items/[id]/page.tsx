@@ -81,8 +81,12 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-sm">Cantidad</dt>
-                <dd className="font-medium">{item.quantity}</dd>
+                <dt className="text-muted-foreground text-sm">Codigo antiguo</dt>
+                <dd className="font-medium">{item.oldCode ?? "-"}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground text-sm">Tipo de activo</dt>
+                <dd className="font-medium">{item.assetType ?? "-"}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground text-sm">Marca</dt>
@@ -106,6 +110,22 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
                 <dt className="text-muted-foreground text-sm">Acta</dt>
                 <dd>
                   <DocumentViewer documentKey={item.acta} label="Acta" />
+                </dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-muted-foreground text-sm">Polizas de seguro</dt>
+                <dd className="space-y-2">
+                  {item.insurancePolicy && item.insurancePolicy.length > 0 ? (
+                    item.insurancePolicy.map((policy, index) => (
+                      <DocumentViewer
+                        key={`${policy}-${index}`}
+                        documentKey={policy}
+                        label={`Poliza ${index + 1}`}
+                      />
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground text-sm italic">Sin polizas</p>
+                  )}
                 </dd>
               </div>
             </dl>
