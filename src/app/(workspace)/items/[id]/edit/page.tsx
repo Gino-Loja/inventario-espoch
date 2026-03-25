@@ -57,6 +57,7 @@ export default async function ItemEditPage({ params }: ItemEditPageProps) {
   const handleSubmit = async (data: FormInput): Promise<ActionResult<ItemDTO>> => {
     "use server"
     const updateData: ItemUpdateInput = {
+      code: data.code,
       oldCode: data.oldCode,
       name: data.name,
       status: data.status,

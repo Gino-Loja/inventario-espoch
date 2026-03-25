@@ -497,19 +497,39 @@ export async function updateItem(id: number, input: ItemUpdateInput): Promise<Re
       throw new ValidationError('ID de item invalido', { id })
     }
 
-    if (input.name !== undefined && input.name.trim().length === 0) {
-      throw new ValidationError('El nombre es requerido', { field: 'name' })
+  if (input.name !== undefined && input.name.trim().length === 0) {
+    throw new ValidationError('El nombre es requerido', { field: 'name' })
+  }
+
+  const [existingItem] = await db.select().from(item).where(eq(item.id, id)).limit(1)
+
+  if (!existingItem) {
+    throw new NotFoundError('Item', id)
+  }
+
+  if (input.code !== undefined) {
+    if (input.code.trim().length === 0) {
+      throw new ValidationError('El codigo es requerido', { field: 'code' })
     }
-
-    const [existingItem] = await db.select().from(item).where(eq(item.id, id)).limit(1)
-
-    if (!existingItem) {
-      throw new NotFoundError('Item', id)
+    if (input.code.length > 50) {
+      throw new ValidationError('El codigo no puede exceder 50 caracteres', { field: 'code' })
     }
+    if (input.code !== existingItem.code) {
+      const [duplicateItem] = await db
+        .select()
+        .from(item)
+        .where(and(eq(item.code, input.code), sql`${item.id} <> ${id}`))
+        .limit(1)
 
-    const [updatedItem] = await db
-      .update(item)
-      .set({
+      if (duplicateItem) {
+        throw new DuplicateError('item', 'codigo', input.code)
+      }
+    }
+  }
+
+  const [updatedItem] = await db
+    .update(item)
+    .set({
         ...input,
         updatedAt: new Date(),
       })

@@ -44,7 +44,7 @@ export type ItemCreateInput = {
   acta?: string | null
 }
 
-export type ItemUpdateInput = Partial<Omit<ItemCreateInput, 'code'>>
+export type ItemUpdateInput = Partial<ItemCreateInput>
 
 export type ItemListFilters = {
   search?: string

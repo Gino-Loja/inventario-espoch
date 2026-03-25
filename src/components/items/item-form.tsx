@@ -291,7 +291,7 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
                 name="code"
                 value={formData.code}
                 onChange={handleInputChange}
-                disabled={isLoading || mode === "edit"}
+                disabled={isLoading}
                 aria-invalid={!!errors.code}
               />
               {errors.code && <p className="text-destructive text-sm">{errors.code}</p>}
