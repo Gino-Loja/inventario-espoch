@@ -17,12 +17,9 @@ type ImportResult = {
 
 type CSVRow = Record<string, string>
 
-const REQUIRED_FIELDS = ["code", "name", "status", "acquisitionDate"]
+const REQUIRED_FIELDS = ["code", "name", "status", "acquisitionDate", "serialNumber", "model", "brand"]
 const OPTIONAL_FIELDS = [
   "oldCode",
-  "serialNumber",
-  "model",
-  "brand",
   "assetType",
   "locationCode",
   "detailLocation",

@@ -27,9 +27,9 @@ export type ItemCreateInput = {
   code: string
   oldCode?: string | null
   name: string
-  serialNumber?: string | null
-  model?: string | null
-  brand?: string | null
+  serialNumber: string
+  model: string
+  brand: string
   assetType?: string | null
   locationId?: number | null
   detailLocation?: string | null

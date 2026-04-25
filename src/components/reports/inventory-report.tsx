@@ -143,7 +143,7 @@ export function InventoryReport({ data, locations }: InventoryReportProps) {
               <IconSearch className="text-muted-foreground absolute left-3 top-1/2 size-4 -translate-y-1/2" />
               <Input
                 type="search"
-                placeholder="Buscar por codigo, nombre, marca..."
+                placeholder="Buscar por codigo, nombre, marca o responsable..."
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 className="pl-9"

@@ -10,9 +10,9 @@ type FormInput = {
   oldCode?: string
   name: string
   status: "Bueno" | "Regular" | "Malo"
-  brand?: string
-  model?: string
-  serialNumber?: string
+  brand: string
+  model: string
+  serialNumber: string
   assetType?: string
   locationId?: number | null
   detailLocation?: string
@@ -37,9 +37,9 @@ export function ItemCreateClient({ locations }: ItemCreateClientProps) {
       oldCode: data.oldCode ?? null,
       name: data.name,
       status: data.status,
-      brand: data.brand ?? null,
-      model: data.model ?? null,
-      serialNumber: data.serialNumber ?? null,
+      brand: data.brand,
+      model: data.model,
+      serialNumber: data.serialNumber,
       assetType: data.assetType ?? null,
       locationId: data.locationId ?? null,
       detailLocation: data.detailLocation ?? null,

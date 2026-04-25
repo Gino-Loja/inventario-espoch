@@ -50,6 +50,15 @@ function validateItemInput(input: ItemCreateInput): void {
   if (input.name.length > 255) {
     throw new ValidationError('El nombre no puede exceder 255 caracteres', { field: 'name' })
   }
+  if (!input.brand || input.brand.trim().length === 0) {
+    throw new ValidationError('La marca es requerida', { field: 'brand' })
+  }
+  if (!input.model || input.model.trim().length === 0) {
+    throw new ValidationError('El modelo es requerido', { field: 'model' })
+  }
+  if (!input.serialNumber || input.serialNumber.trim().length === 0) {
+    throw new ValidationError('El numero de serie es requerido', { field: 'serialNumber' })
+  }
   if (!input.status) {
     throw new ValidationError('El estado es requerido', { field: 'status' })
   }
@@ -76,7 +85,8 @@ export async function listItems(
           ilike(item.code, searchTerm),
           ilike(item.brand, searchTerm),
           ilike(item.model, searchTerm),
-          ilike(item.serialNumber, searchTerm)
+          ilike(item.serialNumber, searchTerm),
+          ilike(item.responsible, searchTerm)
         )
       )
     }
@@ -167,7 +177,8 @@ export async function listItemsForExport(
           ilike(item.code, searchTerm),
           ilike(item.brand, searchTerm),
           ilike(item.model, searchTerm),
-          ilike(item.serialNumber, searchTerm)
+          ilike(item.serialNumber, searchTerm),
+          ilike(item.responsible, searchTerm)
         )
       )
     }
@@ -236,7 +247,8 @@ export async function listItemsForReport(
           ilike(item.code, searchTerm),
           ilike(item.brand, searchTerm),
           ilike(item.model, searchTerm),
-          ilike(item.serialNumber, searchTerm)
+          ilike(item.serialNumber, searchTerm),
+          ilike(item.responsible, searchTerm)
         )
       )
     }
@@ -452,12 +464,12 @@ export async function createItem(input: ItemCreateInput): Promise<Result<ItemDTO
     const [newItem] = await db
       .insert(item)
       .values({
-        code: input.code,
+        code: input.code.trim(),
         oldCode: input.oldCode ?? null,
-        name: input.name,
-        serialNumber: input.serialNumber ?? null,
-        model: input.model ?? null,
-        brand: input.brand ?? null,
+        name: input.name.trim(),
+        serialNumber: input.serialNumber.trim(),
+        model: input.model.trim(),
+        brand: input.brand.trim(),
         assetType: input.assetType ?? null,
         locationId: input.locationId ?? null,
         detailLocation: input.detailLocation ?? null,
@@ -500,6 +512,15 @@ export async function updateItem(id: number, input: ItemUpdateInput): Promise<Re
   if (input.name !== undefined && input.name.trim().length === 0) {
     throw new ValidationError('El nombre es requerido', { field: 'name' })
   }
+  if (input.brand !== undefined && input.brand.trim().length === 0) {
+    throw new ValidationError('La marca es requerida', { field: 'brand' })
+  }
+  if (input.model !== undefined && input.model.trim().length === 0) {
+    throw new ValidationError('El modelo es requerido', { field: 'model' })
+  }
+  if (input.serialNumber !== undefined && input.serialNumber.trim().length === 0) {
+    throw new ValidationError('El numero de serie es requerido', { field: 'serialNumber' })
+  }
 
   const [existingItem] = await db.select().from(item).where(eq(item.id, id)).limit(1)
 
@@ -527,11 +548,29 @@ export async function updateItem(id: number, input: ItemUpdateInput): Promise<Re
     }
   }
 
+  const nextBrand = input.brand ?? existingItem.brand
+  if (!nextBrand || nextBrand.trim().length === 0) {
+    throw new ValidationError('La marca es requerida', { field: 'brand' })
+  }
+
+  const nextModel = input.model ?? existingItem.model
+  if (!nextModel || nextModel.trim().length === 0) {
+    throw new ValidationError('El modelo es requerido', { field: 'model' })
+  }
+
+  const nextSerialNumber = input.serialNumber ?? existingItem.serialNumber
+  if (!nextSerialNumber || nextSerialNumber.trim().length === 0) {
+    throw new ValidationError('El numero de serie es requerido', { field: 'serialNumber' })
+  }
+
   const [updatedItem] = await db
     .update(item)
     .set({
         ...input,
-        updatedAt: new Date(),
+        brand: input.brand?.trim(),
+        model: input.model?.trim(),
+        serialNumber: input.serialNumber?.trim(),
+      updatedAt: new Date(),
       })
       .where(eq(item.id, id))
       .returning()

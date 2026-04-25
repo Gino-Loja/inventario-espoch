@@ -33,9 +33,9 @@ const itemSchema = z.object({
   oldCode: z.string().optional(),
   name: z.string().min(1, "El nombre es requerido"),
   status: z.enum(["Bueno", "Regular", "Malo"]),
-  brand: z.string().optional(),
-  model: z.string().optional(),
-  serialNumber: z.string().optional(),
+  brand: z.string().min(1, "La marca es requerida"),
+  model: z.string().min(1, "El modelo es requerido"),
+  serialNumber: z.string().min(1, "El numero de serie es requerido"),
   assetType: z.string().optional(),
   locationId: z.number().nullable().optional(),
   detailLocation: z.string().optional(),
@@ -371,36 +371,48 @@ export function ItemForm({ mode, initialData, locations, onSubmit }: ItemFormPro
 
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="brand">Marca</Label>
+              <Label htmlFor="brand">
+                Marca <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="brand"
                 name="brand"
                 value={formData.brand}
                 onChange={handleInputChange}
                 disabled={isLoading}
+                aria-invalid={!!errors.brand}
               />
+              {errors.brand && <p className="text-destructive text-sm">{errors.brand}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="model">Modelo</Label>
+              <Label htmlFor="model">
+                Modelo <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="model"
                 name="model"
                 value={formData.model}
                 onChange={handleInputChange}
                 disabled={isLoading}
+                aria-invalid={!!errors.model}
               />
+              {errors.model && <p className="text-destructive text-sm">{errors.model}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="serialNumber">Numero de serie</Label>
+              <Label htmlFor="serialNumber">
+                Numero de serie <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="serialNumber"
                 name="serialNumber"
                 value={formData.serialNumber}
                 onChange={handleInputChange}
                 disabled={isLoading}
+                aria-invalid={!!errors.serialNumber}
               />
+              {errors.serialNumber && <p className="text-destructive text-sm">{errors.serialNumber}</p>}
             </div>
           </div>
 

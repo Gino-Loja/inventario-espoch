@@ -18,9 +18,9 @@ type FormInput = {
   oldCode?: string
   name: string
   status: ItemStatus
-  brand?: string
-  model?: string
-  serialNumber?: string
+  brand: string
+  model: string
+  serialNumber: string
   assetType?: string
   locationId?: number | null
   detailLocation?: string
