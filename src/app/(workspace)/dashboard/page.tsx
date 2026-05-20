@@ -152,7 +152,7 @@ export default async function DashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">{data.totalItems.toLocaleString('es-EC')}</div>
             <p className="text-xs text-muted-foreground">
-              {data.itemsByStatus.bueno} buenos, {data.itemsByStatus.regular} regulares, {data.itemsByStatus.malo} malos
+              {data.itemsByStatus.bueno.toLocaleString('es-EC')} buenos, {data.itemsByStatus.regular.toLocaleString('es-EC')} regulares, {data.itemsByStatus.malo.toLocaleString('es-EC')} malos
             </p>
           </CardContent>
         </Card>
@@ -163,7 +163,7 @@ export default async function DashboardPage() {
             <IconAlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">{data.itemsByStatus.malo}</div>
+            <div className="text-2xl font-bold text-destructive">{data.itemsByStatus.malo.toLocaleString('es-EC')}</div>
             <p className="text-xs text-muted-foreground">
               Items en mal estado
             </p>
@@ -229,7 +229,7 @@ export default async function DashboardPage() {
                   <IconBox className="h-5 w-5 text-muted-foreground" />
                   <div className="space-y-1">
                     <p className="text-sm font-medium">Total Items</p>
-                    <p className="text-2xl font-bold">{data.totalItems}</p>
+                    <p className="text-2xl font-bold">{data.totalItems.toLocaleString('es-EC')}</p>
                   </div>
                 </div>
               </div>
@@ -238,7 +238,7 @@ export default async function DashboardPage() {
                   <IconBuilding className="h-5 w-5 text-muted-foreground" />
                   <div className="space-y-1">
                     <p className="text-sm font-medium">Ubicaciones</p>
-                    <p className="text-2xl font-bold">{data.totalLocations}</p>
+                    <p className="text-2xl font-bold">{data.totalLocations.toLocaleString('es-EC')}</p>
                   </div>
                 </div>
               </div>

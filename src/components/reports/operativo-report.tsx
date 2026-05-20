@@ -36,7 +36,8 @@ type OperativoReportProps = {
 
 function formatPercent(value: number, total: number): string {
   if (!total) return "0%"
-  return `${((value / total) * 100).toFixed(1)}%`
+  const percent = (value / total) * 100
+  return `${percent.toLocaleString("es-EC", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
 }
 
 function formatDateTime(date: Date | string): string {
@@ -159,7 +160,7 @@ export function OperativoReport({
                       <td className="py-2">
                         {row.locationName ?? "Sin ubicación"}
                       </td>
-                      <td className="py-2 text-right">{row.total}</td>
+                      <td className="py-2 text-right">{row.total.toLocaleString('es-EC')}</td>
                       <td className="py-2 text-right">
                         {row.bueno} ({formatPercent(row.bueno, row.total)})
                       </td>
@@ -189,18 +190,18 @@ export function OperativoReport({
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-lg border p-4">
               <div className="text-sm text-muted-foreground">Sin ubicación</div>
-              <div className="mt-1 text-2xl font-semibold">
-                {dataQuality.missingLocation}
-              </div>
+                <div className="mt-1 text-2xl font-semibold">
+                  {dataQuality.missingLocation.toLocaleString('es-EC')}
+                </div>
               <div className="text-xs text-muted-foreground">
                 {formatPercent(dataQuality.missingLocation, dataQuality.total)} del total
               </div>
             </div>
             <div className="rounded-lg border p-4">
               <div className="text-sm text-muted-foreground">Sin responsable</div>
-              <div className="mt-1 text-2xl font-semibold">
-                {dataQuality.missingResponsible}
-              </div>
+                <div className="mt-1 text-2xl font-semibold">
+                  {dataQuality.missingResponsible.toLocaleString('es-EC')}
+                </div>
               <div className="text-xs text-muted-foreground">
                 {formatPercent(dataQuality.missingResponsible, dataQuality.total)} del total
               </div>

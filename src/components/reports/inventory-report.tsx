@@ -128,7 +128,7 @@ export function InventoryReport({ data, locations }: InventoryReportProps) {
         <CardHeader>
           <CardTitle>Filtros</CardTitle>
           <CardDescription>
-            Total de items encontrados: {data.total}
+            Total de items encontrados: {data.total.toLocaleString('es-EC')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -193,9 +193,9 @@ export function InventoryReport({ data, locations }: InventoryReportProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Items ({data.total})</CardTitle>
+          <CardTitle>Items ({data.total.toLocaleString('es-EC')})</CardTitle>
           <CardDescription>
-            Página {data.page} de {data.totalPages}
+            Página {data.page} de {data.totalPages.toLocaleString('es-EC')}
           </CardDescription>
         </CardHeader>
         <CardContent>

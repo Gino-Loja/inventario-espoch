@@ -104,7 +104,8 @@ function wrapText(text: string, maxWidth: number, font: PDFFont, size: number, m
 
 function formatPercent(value: number, total: number): string {
   if (!total) return "0%"
-  return `${((value / total) * 100).toFixed(1)}%`
+  const percent = (value / total) * 100
+  return `${percent.toLocaleString("es-EC", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
 }
 
 function formatDateTime(value: Date | string): string {

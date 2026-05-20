@@ -100,7 +100,7 @@ const entityConfig: Record<string, string> = {
 
 function formatDate(date: Date | string): string {
   const d = typeof date === "string" ? new Date(date) : date;
-  return new Intl.DateTimeFormat("es-ES", {
+  return new Intl.DateTimeFormat("es-EC", {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -251,9 +251,9 @@ export function AuditLogList({ data, pagination, currentFilters }: AuditLogListP
 
       <Card>
         <CardHeader>
-          <CardTitle>Registros ({pagination.total})</CardTitle>
+          <CardTitle>Registros ({pagination.total.toLocaleString('es-EC')})</CardTitle>
           <CardDescription>
-            Página {pagination.page} de {pagination.totalPages}
+            Página {pagination.page} de {pagination.totalPages.toLocaleString('es-EC')}
           </CardDescription>
         </CardHeader>
         <CardContent>
