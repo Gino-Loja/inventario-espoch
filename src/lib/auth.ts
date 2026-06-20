@@ -10,6 +10,9 @@ import {
 } from "./email";
 
 export const auth = betterAuth({
+  rateLimit: {
+    enabled: false,
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
