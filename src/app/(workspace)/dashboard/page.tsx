@@ -144,7 +144,7 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="relative overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500/80 to-sky-200/60" />
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-600/80 to-rose-300/30" />
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Items</CardTitle>
             <IconBox className="h-4 w-4 text-muted-foreground" />
