@@ -142,31 +142,43 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="relative overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-600/80 to-rose-300/30" />
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Items</CardTitle>
-            <IconBox className="h-4 w-4 text-muted-foreground" />
+      <div className="grid gap-3.5 md:grid-cols-2">
+        <Card>
+          <CardHeader className="flex flex-row items-start justify-between pb-4">
+            <CardTitle className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Total Items
+            </CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted">
+              <IconBox className="h-[15px] w-[15px] text-muted-foreground" />
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{data.totalItems.toLocaleString('es-EC')}</div>
-            <p className="text-xs text-muted-foreground">
-              {data.itemsByStatus.bueno.toLocaleString('es-EC')} buenos, {data.itemsByStatus.regular.toLocaleString('es-EC')} regulares, {data.itemsByStatus.malo.toLocaleString('es-EC')} malos
-            </p>
+          <CardContent className="pb-6">
+            <div className="text-[44px] font-bold leading-none tracking-tight">
+              {data.totalItems.toLocaleString('es-EC')}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+              <span>{data.itemsByStatus.bueno.toLocaleString('es-EC')} buenos</span>
+              <span className="text-border">·</span>
+              <span>{data.itemsByStatus.regular.toLocaleString('es-EC')} regulares</span>
+              <span className="text-border">·</span>
+              <span>{data.itemsByStatus.malo.toLocaleString('es-EC')} malos</span>
+            </div>
           </CardContent>
         </Card>
-        <Card className="relative overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500/80 to-rose-200/60" />
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Estado Malo</CardTitle>
-            <IconAlertTriangle className="h-4 w-4 text-destructive" />
+        <Card>
+          <CardHeader className="flex flex-row items-start justify-between pb-4">
+            <CardTitle className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+              Estado Malo
+            </CardTitle>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+              <IconAlertTriangle className="h-[15px] w-[15px] text-primary" />
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-destructive">{data.itemsByStatus.malo.toLocaleString('es-EC')}</div>
-            <p className="text-xs text-muted-foreground">
-              Items en mal estado
-            </p>
+          <CardContent className="pb-6">
+            <div className="text-[44px] font-bold leading-none tracking-tight text-primary">
+              {data.itemsByStatus.malo.toLocaleString('es-EC')}
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">Items en mal estado</p>
           </CardContent>
         </Card>
       </div>

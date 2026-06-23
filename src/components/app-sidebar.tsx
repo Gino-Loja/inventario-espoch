@@ -81,21 +81,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton className="bg-white" size="lg" asChild>
               <Link href="/dashboard">
-                <div className="bg-primary text-primary-foreground flex  items-center justify-center rounded-lg">
-                  {/*<IconBox className="size-4" />*/}
+                <div className="flex items-center justify-center group-data-[collapsible=icon]:hidden">
                   <Image
-                    width={"40"}
-                    height={"40"}
-                    className="object-cover rounded-md"
-                    alt="Inventario espoch"
-                    src={"/logoespoch.webp"}
+                    width={160}
+                    height={64}
+                    className="object-contain"
+                    alt="ESPOCH Sede Orellana"
+                    src={"/logo-espoch-orellana.png"}
+                    priority
                   />
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">Espoch</span>
-                  <span className="truncate text-xs">Inventario</span>
+                <div className="hidden items-center justify-center group-data-[collapsible=icon]:flex">
+                  <Image
+                    width={32}
+                    height={32}
+                    className="object-contain"
+                    alt="ESPOCH"
+                    src={"/logo-espoch-orellana.png"}
+                  />
                 </div>
               </Link>
             </SidebarMenuButton>

@@ -44,7 +44,7 @@ const statusConfig = {
 } satisfies ChartConfig
 
 const activityConfig = {
-  moves: { label: "Movimientos", color: "var(--chart-2)" },
+  moves: { label: "Movimientos", color: "var(--primary)" },
 } satisfies ChartConfig
 
 export default function DashboardCharts({ statusData, activityData }: DashboardChartsProps) {
@@ -61,15 +61,24 @@ export default function DashboardCharts({ statusData, activityData }: DashboardC
           <CardDescription>Ultimos 30 dias</CardDescription>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={activityConfig}>
+          <ChartContainer config={activityConfig} className="h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={activityData}
-                layout="vertical"
-                margin={{ left: 24, right: 16, top: 8, bottom: 8 }}
+                margin={{ left: 8, right: 8, top: 8, bottom: 8 }}
               >
-                <CartesianGrid horizontal={false} strokeDasharray="3 3" className="stroke-border" />
+                <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-border" />
                 <XAxis
+                  dataKey="location"
+                  type="category"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                  className="text-muted-foreground"
+                  interval={0}
+                  tick={{ fontSize: 11 }}
+                />
+                <YAxis
                   type="number"
                   tickLine={false}
                   axisLine={false}
@@ -78,19 +87,11 @@ export default function DashboardCharts({ statusData, activityData }: DashboardC
                   allowDecimals={false}
                   domain={[0, "dataMax"]}
                   tickFormatter={(value) => Math.round(value as number).toString()}
-                />
-                <YAxis
-                  dataKey="location"
-                  type="category"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  width={110}
-                  className="text-muted-foreground"
-                  interval={0}
+                  tick={{ fontSize: 11 }}
+                  width={32}
                 />
                 <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                <Bar dataKey="moves" fill="var(--color-moves)" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="moves" fill="var(--color-moves)" radius={[5, 5, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>
