@@ -39,5 +39,9 @@ export default async function LocationEditPage({ params }: LocationEditPageProps
     return updateLocationAction(locationId, data)
   }
 
-  return <LocationForm mode="edit" initialData={location} onSubmit={handleSubmit} />
+  return (
+    <div className="flex justify-center">
+      <LocationForm mode="edit" initialData={location} onSubmit={handleSubmit} />
+    </div>
+  )
 }

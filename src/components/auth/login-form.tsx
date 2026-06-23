@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
+import Image from "next/image";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -125,7 +126,17 @@ export function LoginForm() {
 
   return (
     <Card className="w-full max-w-md">
-      <CardHeader className="space-y-1 text-center">
+      <CardHeader className="space-y-4 text-center">
+        <div className="flex justify-center">
+          <Image
+            src="/logo-espoch-orellana.png"
+            alt="ESPOCH Sede Orellana"
+            width={200}
+            height={80}
+            className="object-contain"
+            priority
+          />
+        </div>
         <CardTitle className="text-2xl font-semibold tracking-tight">
           Ingreso al sistema
         </CardTitle>

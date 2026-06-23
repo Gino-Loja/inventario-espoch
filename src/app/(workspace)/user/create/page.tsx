@@ -22,5 +22,9 @@ export default function UserCreatePage() {
     })
   }
 
-  return <UserForm mode="create" onSubmit={handleSubmit} />
+  return (
+    <div className="flex justify-center">
+      <UserForm mode="create" onSubmit={handleSubmit} />
+    </div>
+  )
 }

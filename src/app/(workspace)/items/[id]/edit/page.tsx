@@ -81,11 +81,13 @@ export default async function ItemEditPage({ params }: ItemEditPageProps) {
   }
 
   return (
-    <ItemForm
-      mode="edit"
-      initialData={item}
-      locations={locations}
-      onSubmit={handleSubmit}
-    />
+    <div className="flex justify-center">
+      <ItemForm
+        mode="edit"
+        initialData={item}
+        locations={locations}
+        onSubmit={handleSubmit}
+      />
+    </div>
   )
 }

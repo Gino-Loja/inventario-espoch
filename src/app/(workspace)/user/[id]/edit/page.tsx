@@ -39,5 +39,9 @@ export default async function UserEditPage({ params }: UserEditPageProps) {
     })
   }
 
-  return <UserForm mode="edit" initialData={user} onSubmit={handleSubmit} />
+  return (
+    <div className="flex justify-center">
+      <UserForm mode="edit" initialData={user} onSubmit={handleSubmit} />
+    </div>
+  )
 }

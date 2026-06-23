@@ -55,10 +55,12 @@ export function ItemCreateClient({ locations }: ItemCreateClientProps) {
   }
 
   return (
-    <ItemForm
-      mode="create"
-      locations={locations}
-      onSubmit={handleSubmit}
-    />
+    <div className="flex justify-center">
+      <ItemForm
+        mode="create"
+        locations={locations}
+        onSubmit={handleSubmit}
+      />
+    </div>
   )
 }

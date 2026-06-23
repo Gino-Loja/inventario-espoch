@@ -16,5 +16,9 @@ export default function LocationCreatePage() {
     return createLocationAction(data)
   }
 
-  return <LocationForm mode="create" onSubmit={handleSubmit} />
+  return (
+    <div className="flex justify-center">
+      <LocationForm mode="create" onSubmit={handleSubmit} />
+    </div>
+  )
 }
