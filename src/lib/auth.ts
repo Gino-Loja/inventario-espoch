@@ -11,11 +11,13 @@ import {
 
 export const auth = betterAuth({
   rateLimit: {
-    enabled: false,
+    enabled: true,
+    window: 60,
+    max: 10,
   },
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: false,
+    requireEmailVerification: false, // TODO: set to true after verifying existing users have emailVerified=true in DB
     minPasswordLength: 8,
     maxPasswordLength: 128,
     sendResetPassword: async ({ user, url }) => {

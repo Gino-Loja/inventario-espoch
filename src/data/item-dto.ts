@@ -682,6 +682,8 @@ export async function moveItemsToLocation(
 }
 
 export async function getDashboardStats(): Promise<DashboardStatsDTO> {
+  await requireAuth()
+
   const [totalResult] = await db
     .select({ total: count() })
     .from(item)

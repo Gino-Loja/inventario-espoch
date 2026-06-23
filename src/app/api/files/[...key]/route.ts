@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
-import { storageService } from "@/storage"
+import { storageService, BUCKETS, type BucketName } from "@/storage"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
+
+const ALLOWED_BUCKETS = new Set<string>(Object.values(BUCKETS))
 
 export async function GET(
   request: NextRequest,
@@ -30,9 +32,14 @@ export async function GET(
     const bucket = key[0]
     const objectKey = key.slice(1).join("/")
 
-    console.log("File request:", { bucket, objectKey, fullKey: key })
+    if (!ALLOWED_BUCKETS.has(bucket)) {
+      return NextResponse.json(
+        { error: "BadRequest", message: "Bucket invalido" },
+        { status: 400 }
+      )
+    }
 
-    const buffer = await storageService.download(bucket, objectKey)
+    const buffer = await storageService.download(bucket as BucketName, objectKey)
 
     const fileName = objectKey.split("/").pop() ?? objectKey
     const contentType = fileName.endsWith(".pdf")

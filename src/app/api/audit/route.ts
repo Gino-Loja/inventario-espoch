@@ -17,8 +17,8 @@ export async function GET(request: NextRequest) {
 
   const searchParams = request.nextUrl.searchParams;
   
-  const page = parseInt(searchParams.get("page") ?? "1");
-  const pageSize = parseInt(searchParams.get("pageSize") ?? "20");
+  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1"));
+  const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get("pageSize") ?? "20")));
   const action = searchParams.get("action") ?? undefined;
   const entityType = searchParams.get("entityType") ?? undefined;
   const userId = searchParams.get("userId") ?? undefined;
@@ -27,14 +27,21 @@ export async function GET(request: NextRequest) {
   const startDate = searchParams.get("startDate") ?? undefined;
   const endDate = searchParams.get("endDate") ?? undefined;
 
+  const parseDate = (value: string | undefined) => {
+    if (!value) return undefined;
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return undefined;
+    return d;
+  };
+
   const filter: AuditLogFilter = {
     action: action as AuditLogFilter["action"],
     entityType: entityType as AuditLogFilter["entityType"],
     userId,
     search,
     success: success === "true" ? true : success === "false" ? false : undefined,
-    startDate: startDate ? new Date(startDate) : undefined,
-    endDate: endDate ? new Date(endDate) : undefined,
+    startDate: parseDate(startDate),
+    endDate: parseDate(endDate),
   };
 
   try {

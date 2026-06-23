@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { storageService, BUCKETS } from "@/storage"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
+import { randomBytes } from "crypto"
 
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"]
 const ALLOWED_DOCUMENT_TYPES = ["application/pdf"]
@@ -20,7 +21,7 @@ type UploadError = {
 
 function generateKey(fileName: string): string {
   const timestamp = Date.now()
-  const randomStr = Math.random().toString(36).substring(2, 8)
+  const randomStr = randomBytes(6).toString("hex")
   const extension = fileName.split(".").pop() ?? "bin"
   return `${timestamp}-${randomStr}.${extension}`
 }
@@ -68,15 +69,6 @@ export async function POST(request: NextRequest): Promise<NextResponse<UploadRes
 
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
-
-    const config = storageService.getConfig()
-    console.log("Storage config:", {
-      endpoint: config.endpoint,
-      region: config.region,
-      useSSL: config.useSSL,
-      bucket,
-      key,
-    })
 
     await storageService.upload(bucket, key, buffer, {
       contentType: file.type,

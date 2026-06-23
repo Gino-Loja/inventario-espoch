@@ -82,7 +82,7 @@ export function LoginForm() {
           body: JSON.stringify({
             event: "LOGIN",
             success: false,
-            errorMessage: error.message ?? error.code,
+            errorMessage: error.code ?? "UNEXPECTED_ERROR",
           }),
         });
         switch (error.code) {
@@ -115,7 +115,7 @@ export function LoginForm() {
         body: JSON.stringify({
           event: "LOGIN",
           success: false,
-          errorMessage: "Ocurrio un error inesperado",
+          errorMessage: "UNEXPECTED_ERROR",
         }),
       });
       toast.error("Ocurrio un error inesperado");
