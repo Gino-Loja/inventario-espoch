@@ -19,6 +19,15 @@ const securityHeaders = [
   },
 ];
 
+const fileHeaders = [
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self'",
+  },
+];
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
@@ -29,6 +38,10 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/api/files/:path*",
+        headers: fileHeaders,
       },
     ];
   },
