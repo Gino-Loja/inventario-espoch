@@ -29,6 +29,7 @@ const fileHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactCompiler: true,
   experimental: {
     optimizePackageImports: ["@tabler/icons-react"],
